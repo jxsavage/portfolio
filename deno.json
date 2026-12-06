@@ -34,6 +34,7 @@
         "dev": "deno run -A npm:vite@6.4.3 dev",
         "build": "deno run -A npm:vite@6.4.3 build",
         "check": "deno task sync && deno check *.mjs *.ts && deno run -A npm:svelte-check@4.7.4 --tsconfig ./tsconfig.json --fail-on-warnings",
-        "test": "deno test --allow-read --allow-run --allow-env"
+        "test": "deno test --allow-read --allow-run --allow-env",
+        "deploy": "deno run --allow-read --allow-write --allow-run --allow-env deploy.ts"
     }
 }

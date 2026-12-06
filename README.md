@@ -34,7 +34,10 @@ Each tab is a route under `src/routes/`. The tab list, headings and lead paragra
 
 ## Deploy
 
-`.github/workflows/pages.yml` runs check, test and build on every push to `main`, then deploys
-`build/` to GitHub Pages. In the repo's settings, set Pages to deploy from GitHub Actions. The
-workflow takes `BASE_PATH` from `actions/configure-pages`, which gives `/<repo-name>` for a project
-site and an empty path once a custom domain is set.
+```bash
+deno task deploy
+```
+
+Runs check, test and build with `BASE_PATH=/portfolio`, then force-pushes `build/` as the only commit
+of the `gh-pages` branch, which GitHub Pages serves (Settings, Pages, deploy from branch `gh-pages`).
+`DEPLOY_REMOTE` and `BASE_PATH` override the target. The source lives on `main`.
