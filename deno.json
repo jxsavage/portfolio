@@ -1,0 +1,39 @@
+{
+    "nodeModulesDir": "auto",
+    "compilerOptions": {
+        "strict": true,
+        "noImplicitAny": true,
+        "noImplicitOverride": true,
+        "noFallthroughCasesInSwitch": true,
+        "noImplicitReturns": true,
+        "noUnusedParameters": true,
+        "verbatimModuleSyntax": true,
+        "noUncheckedIndexedAccess": true,
+        "exactOptionalPropertyTypes": true,
+        "erasableSyntaxOnly": true,
+        "allowUnreachableCode": false,
+        "lib": [
+            "deno.ns",
+            "dom",
+            "dom.iterable",
+            "esnext"
+        ]
+    },
+    "imports": {
+        "vite": "npm:vite@6.4.3",
+        "@sveltejs/kit": "npm:@sveltejs/kit@2.70.3",
+        "@sveltejs/adapter-static": "npm:@sveltejs/adapter-static@3.0.10",
+        "@sveltejs/vite-plugin-svelte": "npm:@sveltejs/vite-plugin-svelte@5.1.1",
+        "svelte": "npm:svelte@5.57.0",
+        "tailwindcss": "npm:tailwindcss@4.3.3",
+        "@tailwindcss/vite": "npm:@tailwindcss/vite@4.3.3",
+        "@std/assert": "jsr:@std/assert@1.0.19"
+    },
+    "tasks": {
+        "sync": "deno run -A npm:@sveltejs/kit@2.70.3 sync",
+        "dev": "deno run -A npm:vite@6.4.3 dev",
+        "build": "deno run -A npm:vite@6.4.3 build",
+        "check": "deno task sync && deno check *.mjs *.ts && deno run -A npm:svelte-check@4.7.4 --tsconfig ./tsconfig.json --fail-on-warnings",
+        "test": "deno test --allow-read --allow-run --allow-env"
+    }
+}

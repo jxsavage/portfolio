@@ -1,0 +1,140 @@
+@import "tailwindcss";
+
+@theme {
+    --color-paper: #f6f7fa;
+    --color-panel: #ffffff;
+    --color-ink: #161a24;
+    --color-muted: #545c6e;
+    --color-rule: #d9dde6;
+    --color-accent: #2346c7;
+    --color-accent-soft: #e5eaff;
+    --color-good: #1e7a4e;
+
+    --font-display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+    --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+    --container-page: 860px;
+
+    --text-hero: clamp(2rem, 5vw, 3rem);
+    --text-title: clamp(1.75rem, 4.5vw, 2.5rem);
+}
+
+/* Unlayered on purpose: Tailwind emits the light values inside its theme layer, and only an unlayered
+   rule is sure to win over it. */
+:root {
+    color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        color-scheme: dark;
+        --color-paper: #10131a;
+        --color-panel: #171b24;
+        --color-ink: #e7eaf2;
+        --color-muted: #a3abbd;
+        --color-rule: #2a3040;
+        --color-accent: #8ea4ff;
+        --color-accent-soft: #1f2744;
+        --color-good: #5fcf98;
+    }
+}
+
+@layer base {
+    h1,
+    h2,
+    h3 {
+        font-family: var(--font-display);
+        line-height: 1.15;
+        text-wrap: balance;
+    }
+
+    a {
+        color: var(--color-accent);
+    }
+
+    code {
+        font-family: var(--font-mono);
+        font-size: 0.9em;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-accent);
+        outline-offset: 3px;
+        border-radius: 2px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+@utility eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+}
+
+@utility points-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.25rem 1.75rem;
+}
+
+@utility lesson-grid {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 0.75rem;
+
+    @media (max-width: 520px) {
+        grid-template-columns: 1fr;
+        gap: 0.125rem;
+    }
+}
+
+/* Table cells carry no per-cell classes in the page markup, so the shared cell styling lives here. */
+@utility data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+
+    & th,
+    & td {
+        text-align: left;
+        padding: 0.625rem 0.875rem;
+        border-bottom: 1px solid var(--color-rule);
+        vertical-align: top;
+    }
+
+    & th {
+        font-family: var(--font-mono);
+        font-size: 0.74rem;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--color-muted);
+        font-weight: 500;
+    }
+
+    & tr:last-child td {
+        border-bottom: none;
+    }
+
+    & td.num {
+        font-family: var(--font-mono);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    & td.num strong {
+        color: var(--color-good);
+        font-weight: 500;
+    }
+}
