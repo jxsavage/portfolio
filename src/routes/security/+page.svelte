@@ -32,7 +32,7 @@
     </p>
     <p>
         Around it are layers. The workstation keeps three tiers of trust apart: the agents, my own desktop account,
-        and a separate admin account that alone can reach the infrastructure. Anything critical needs a fresh touch
+        and a separate admin account that alone can administer the infrastructure. Anything critical needs a fresh touch
         on a hardware security key. A firewall and hypervisor put every service on its own isolated network
         segment, and changes to containers, networking or credentials get a security review before they merge.
     </p>
@@ -74,7 +74,8 @@
             <Point title="One static binary">
                 The broker is a single statically linked Rust binary in an otherwise empty container, reached over TLS
                 1.3 with a private certificate authority as the client's only root. Nothing an agent can write changes
-                what the running broker does.
+                what the running broker does: installing it is a separate step that needs a hardware-key touch, and no
+                agent can deploy it.
             </Point>
             <Point title="Privileged work, today">
                 Repository settings, rulesets, workflow files and secrets use an admin token kept in a small vault
@@ -110,8 +111,8 @@
                 including an agent that escaped its container, can plant a command in them.
             </Point>
             <Point title="A separate admin account">
-                A second Claude session, the admin agent, runs here. Only it can reach the router, the hypervisor,
-                the service containers and the hardware-key vault. No agent, container or GitHub account can reach it
+                A second Claude session, the admin agent, runs here. Only it can administer the router, the
+                hypervisor, the service containers and the hardware-key vault. No agent, container or GitHub account can reach it
                 or write to the code it runs, and it runs only code from its own clones, which advance when it reviews
                 them.
             </Point>
@@ -201,6 +202,11 @@
             <Point title="Procedures that have run">
                 A procedure becomes a written skill only after it has actually run. Each one names what it disrupts,
                 whether it needs a touch, and how to verify and roll it back.
+            </Point>
+            <Point title="Separate roles for the machines">
+                The workstation runs the dev containers and the editor. The build server stores no logins and only
+                builds and runs tests, reaching GitHub through the broker like everything else. Production data is
+                mounted read-only in development.
             </Point>
             <Point title="Toolbox containers">
                 Heavy toolchains (PCB design, cross-compilers, the GPU game runner) live in toolbox containers the

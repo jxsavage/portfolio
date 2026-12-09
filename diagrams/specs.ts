@@ -131,7 +131,7 @@ export const diagrams: readonly Diagram[] = [
     },
     {
         name: "layers",
-        alt: "The internet reaches a firewall running on a small hypervisor. Behind it, each service runs in its own container on an isolated segment (the credential broker, a message bus, an egress proxy, a device drop and a vulnerability scanner), and IoT devices sit on their own isolated network. The workstation holds three tiers of trust: agents in containers, the desktop user, and a separate admin account that alone reaches the infrastructure, gated by a hardware-key touch. A build server runs builds and tests.",
+        alt: "The internet reaches a firewall running on a small hypervisor. Behind it, each service runs in its own container on an isolated segment (the credential broker, a message bus, an egress proxy, a device drop and a vulnerability scanner), and IoT devices sit on their own isolated network. The workstation holds three tiers of trust: agents in containers, the desktop user, and a separate admin account that alone administers the infrastructure, gated by a hardware-key touch. A build server runs builds and tests.",
         direction: "DOWN",
         nodes: [
             { id: "hw", title: "Hardware key", sub: "a touch before any\ncritical change", kind: "model" },
@@ -139,7 +139,7 @@ export const diagrams: readonly Diagram[] = [
                 id: "ws",
                 title: "Workstation: three tiers",
                 children: [
-                    { id: "adm", title: "Admin account", sub: "alone reaches\nthe infrastructure", kind: "good" },
+                    { id: "adm", title: "Admin account", sub: "alone administers\nthe infrastructure", kind: "good" },
                     { id: "desk", title: "Desktop user", sub: "startup files immutable" },
                     { id: "agents", title: "Agents", sub: "containers, no secrets" },
                 ],
@@ -161,7 +161,7 @@ export const diagrams: readonly Diagram[] = [
             { from: "adm", to: "fw", dashed: true, label: "manages" },
             { from: "net", to: "fw" },
             { from: "fw", to: "svc" },
-            { from: "agents", to: "svc", label: "tokens, requests" },
+            { from: "agents", to: "fw", label: "tokens, requests" },
             { from: "agents", to: "build", label: "SSH" },
         ],
     },
