@@ -9,7 +9,6 @@
     import Points from "$lib/Points.svelte";
     import Point from "$lib/Point.svelte";
     import DataTable from "$lib/DataTable.svelte";
-    import Note from "$lib/Note.svelte";
 
     const facts = [
         { value: "118", label: "C# projects in the platform's solution" },
@@ -226,8 +225,4 @@
         </Points>
     </section>
 
-    <Note>
-        Everything here ran against trial and developer environments. Field Service was studied in the module
-        research but not built on in this campaign.
-    </Note>
 </Technical>

@@ -13,7 +13,7 @@
 
     const facts = [
         { value: "255", label: "confirmed data defects found by the audit" },
-        { value: "~10 years", label: "of public market and filing data, 2016 to today" },
+        { value: "~190 GB", label: "of raw files from 34 public sources; 104 GB built" },
         { value: "0.997", label: "daily correlation with a published benchmark" },
         { value: "371,000", label: "lines of Rust, about 55 crates" },
     ];
@@ -25,21 +25,21 @@
     <p>
         A market-research system is only as good as the data under it. Mine started on a conventional warehouse: SQL
         models in dbt over PostgreSQL, turning about ten years of public filings, prices and market data into tables.
-        It ran every night and looked fine.
     </p>
     <p>
-        Then an audit went looking for silent errors and confirmed 255 of them. Values were recorded as known before
-        they were public. Days a source was down were stored as real zeros. Figures in different currencies were
-        divided by each other. A reused ticker joined two different companies. SQL has no way to say "this value is
-        only knowable from 4:05 pm on this date" or "this is a guess, not a measurement", so none of it showed up as an
-        error.
+        The hard part was never writing the queries. It was knowing what a value means. In SQL a 0, a NULL and an
+        empty result can each mean "measured, and zero", "known to be none" or "not observed at all", and only
+        business logic buried inside each query tells them apart. Add loose typing that silently coerces values, and
+        joins that fan out and count rows twice, and errors pass without a sound. An audit confirmed 255 of them; one
+        source alone had 448,347 readings stored as zeros on days it was simply down.
     </p>
     <p>
-        I replaced the warehouse with a typed data lake in Rust, where those mistakes cannot be written down: every
-        value carries when it became known, whether it was measured or only claimed, its company by date and its
-        currency. Every inconsistency left in the data is counted and explained rather than hidden. As proof, the lake
-        rebuilds a landmark set of published academic benchmarks from its own tables and matches their daily moves
-        with a correlation of 0.997.
+        I rebuilt it as a typed data lake in Rust, where the meaning lives in the types and the compiler enforces it.
+        A value is measured, known to be none, or unknown, and code that treats a gap as a zero does not compile. Every
+        value also carries when it became known, its company by date and its currency. Research, including the AI
+        agents', goes through those typed interfaces instead of bespoke queries that must know each source's quirks.
+        As proof, the lake rebuilds a landmark set of published academic benchmarks from its own tables and matches
+        their daily moves with a correlation of 0.997.
     </p>
 </Summary>
 
@@ -62,13 +62,105 @@
         />
         <Points>
             <Point title="What seemed fine">
-                The models ran and the numbers looked plausible. In SQL a column is text or a
-                number; whether a date is when something happened or when it became public, or whether a zero was
-                measured or is a gap, lives only in the author's head.
+                The models ran and the numbers looked plausible. But a column is just text or a number. Whether a
+                date is when something happened or when it became public, whether a zero was measured or is a gap,
+                and whether a join can match a row twice all live in business logic inside each query, written again
+                by whoever writes the next one.
             </Point>
             <Point title="Why that matters here">
-                Research on market data must never use a value before it was public: a backtest that does is fiction.
-                Nothing in the warehouse could check that, so the only defence was care.
+                Research on market data must never use a value before it was public, and must never treat "we did not
+                see it" as "it was zero": a backtest that does either is fiction. Nothing in SQL could check that, so
+                the only defence was care, query by query.
+            </Point>
+        </Points>
+    </section>
+
+    <section aria-labelledby="sources" class="flex flex-col gap-5">
+        <SubHead
+            id="sources"
+            eyebrow="Scale"
+            heading="34 public sources, and every one has its quirks"
+            lead="Part of the complexity is simply breadth: each feed has its own formats, its own release schedule and its own way of saying nothing. About 190 GB of raw files land from them, covering about ten years; the lake builds 104 GB of typed tables from those files, and the largest raw archives sit in cold storage beside them."
+        />
+        <DataTable label="The lake's sources, by kind">
+            <thead><tr><th>Kind</th><th>Sources</th><th>Raw size</th></tr></thead>
+            <tbody>
+                <tr>
+                    <td>Filings and fundamentals</td>
+                    <td
+                        >SEC EDGAR submissions and form index, the text of 8-K filings, company facts, insider trades,
+                        13F and N-PORT holdings, fund series and classes, merger filings</td
+                    >
+                    <td class="num">~170 GB</td>
+                </tr>
+                <tr>
+                    <td>Reference and identity</td>
+                    <td>Security reference data, OpenFIGI identifier mappings, the Nasdaq symbol directory</td>
+                    <td class="num">~9.7 GB</td>
+                </tr>
+                <tr>
+                    <td>Short interest and borrow</td>
+                    <td
+                        >FINRA short interest and the OTC daily list, Reg SHO threshold lists, SEC fails-to-deliver,
+                        broker short availability and margin requirements, borrow-fee samples</td
+                    >
+                    <td class="num">~5.8 GB</td>
+                </tr>
+                <tr>
+                    <td>Prices and market structure</td>
+                    <td>Daily prices and corporate actions, auctions, options, ticker events</td>
+                    <td class="num">~4 GB</td>
+                </tr>
+                <tr>
+                    <td>Macro series</td>
+                    <td
+                        >Treasury bill rates and yield curve, BEA and BLS releases, Federal Reserve G.17, H.10 and Z.1,
+                        economic policy uncertainty, the Federal Register</td
+                    >
+                    <td class="num">~1 GB</td>
+                </tr>
+                <tr>
+                    <td>News and attention</td>
+                    <td>News feeds, press-release wires, public attention measures</td>
+                    <td class="num">~0.6 GB</td>
+                </tr>
+                <tr>
+                    <td>Factor benchmark</td>
+                    <td>Kenneth French's daily factor files, the reference the lake is checked against</td>
+                    <td class="num">2 MB</td>
+                </tr>
+            </tbody>
+        </DataTable>
+    </section>
+
+    <section aria-labelledby="zero" class="flex flex-col gap-5">
+        <SubHead
+            id="zero"
+            eyebrow="The central example"
+            heading="What does a zero mean?"
+            lead="In the warehouse, a 0, a NULL or a missing row could mean three different things, and the difference lived in each query's own logic. In the lake it is a type, defined once in the core crate."
+        />
+        <pre class="code-block"><code>{`pub enum Reading<T> {
+    Measured(T),
+    KnownNone,
+    Unknown,
+}`}</code></pre>
+        <Points>
+            <Point title="The compiler refuses a guess">
+                A reading has no arithmetic and no default, so it cannot be summed, ranked or turned into a zero
+                without saying which of the three cases it is. A test program that defaults a source's gap to zero,
+                <code>c.unwrap_or(0)</code>, is kept as one of 71 programs that must fail to compile, and it does:
+                there is no such method.
+            </Point>
+            <Point title="What it prevents, on real data">
+                One short-sale data source holds 448,347 readings across 851 days where every value is zero because
+                the source was down, beside real zeros. Stored as numbers they are indistinguishable; read as
+                <code>Reading</code> they cannot be confused.
+            </Point>
+            <Point title="Types instead of tribal knowledge">
+                Research ideas are written as registered features: typed row functions over a view already cut at the
+                session's close. An agent exploring the data reads through those interfaces rather than writing a
+                query that must know every source's quirks, so the nuance is enforced, not remembered.
             </Point>
         </Points>
     </section>
