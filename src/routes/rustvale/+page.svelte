@@ -25,13 +25,17 @@
 
 <Summary>
     <p>
-        Rustvale is a co-op farming and automation game I am building in Rust: a world of diggable voxel terrain, robots to automate, and multiplayer between Linux and Windows machines.
+        Rustvale is a multiplayer co-op voxel survival, farming and automation game, in procedurally generated
+        worlds you can dig through: rivers, cliffs, caves and ore, and a robot town to build up. I am building it in
+        Rust, and friends play together across Linux and Windows.
     </p>
     <p>
-        The hard problem is multiplayer. To keep network traffic tiny, the machines send each other only what the players pressed, and each one runs the whole game itself. That only works if every machine computes exactly the same world, every tick, forever; one rounding difference and the games drift apart. So the game's rules use no floating-point math, a check scans the compiled program to prove it, and recorded games are replayed to catch any drift.
+        It is about 353,000 lines of Rust in 36 crates, with around 2,500 automated tests, and more than a thousand
+        pull requests merged by a team of AI agents working in parallel.
     </p>
     <p>
-        The game logic is kept apart from the graphics engine, so almost everything is tested without opening a window, and the whole codebase is built by a team of AI agents working in parallel.
+        What made it hard to build: every player's machine runs the same simulation, so multiplayer stays in sync with
+        no server deciding what happened. That one requirement shapes the whole codebase.
     </p>
 </Summary>
 
