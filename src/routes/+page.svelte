@@ -19,11 +19,12 @@
 </script>
 
 <header class="flex flex-col gap-4">
-    <span class="eyebrow">Engineering portfolio · Sept to Dec 2026</span>
+    <span class="eyebrow">Engineering portfolio · Building with AI agents</span>
     <h1 class="text-hero font-bold tracking-tight">{overview.heading}</h1>
     <p class="max-w-prose text-lg text-muted">
-        Since September I have built a set of production-grade systems with a team of AI coding agents working in
-        parallel, each one aimed at a specific problem: a multiplayer game that must compute the same world on every
+        These systems are where years of building with AI have led: from code completion in Copilot, to the
+        integrations I build at work, to Savimetrics and the agent system that now builds with me. Each one is
+        built by a team of AI coding agents working in parallel, and each is aimed at a specific problem: a multiplayer game that must compute the same world on every
         machine, a data lake that had to stop silent errors in ten years of market data, a car diagnostics rig that can
         never write to the car, and a web crawler that does not need a new rule for every site.
     </p>

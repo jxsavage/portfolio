@@ -12,7 +12,7 @@
     import Note from "$lib/Note.svelte";
 
     const facts = [
-        { value: "1,017", label: "pull requests merged in 26 days, one repo" },
+        { value: "1,000+", label: "pull requests merged in the game's repo alone" },
         { value: "2", label: "machines sharing one build pool and ledger" },
         { value: "35,000+", label: "lines of Rust in the agent tooling" },
         { value: "18", label: "shared skills every repo loads" },
@@ -29,7 +29,7 @@
         A coordinating agent turns my decisions into briefs and splits the work into lanes. Each lane is its own agent in its own copy of the code. Work merges only through a door that checks the exact commit that was tested, and builds share a pool across two machines, a workstation and a build server, with hard limits on CPU, memory and usage.
     </p>
     <p>
-        In the game's repository alone, that setup merged 1,017 pull requests in 26 days, and the same system built every other project on this site.
+        In the game's repository alone, that setup has merged over a thousand pull requests, and the same system built every other project on this site.
     </p>
 </Summary>
 
@@ -157,8 +157,8 @@
 <DataTable label="Agent work, in numbers">
     <thead><tr><th>Measure</th><th>Value</th><th>Where</th></tr></thead>
     <tbody>
-        <tr><td>Pull requests merged</td><td class="num">1,017 in 26 days</td><td>Game repo, Nov 14 to Dec 9</td></tr>
-        <tr><td>Commits</td><td class="num">3,200+ since Sept 1</td><td>Markets</td></tr>
+        <tr><td>Pull requests merged</td><td class="num">1,000+</td><td>Game repo</td></tr>
+        <tr><td>Commits</td><td class="num">3,200+</td><td>Markets</td></tr>
         <tr><td>Shared agent skills</td><td class="num">18</td><td>Reusable procedures every repo loads</td></tr>
         <tr><td>Agent tooling</td><td class="num">35,000+ lines</td><td>The Rust CLI behind the pool, ledger and heartbeat</td></tr>
         <tr>

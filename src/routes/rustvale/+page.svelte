@@ -17,7 +17,7 @@
         { value: "353,000", label: "lines of Rust" },
         { value: "36", label: "crates; only 2 touch the graphics engine" },
         { value: "~2,500", label: "automated tests" },
-        { value: "1,017", label: "pull requests merged in 26 days" },
+        { value: "1,000+", label: "pull requests merged" },
     ];
 </script>
 
