@@ -11,7 +11,7 @@
             <div class="flex flex-col gap-2">
                 <img
                     class="h-auto w-full rounded-md border border-rule bg-panel"
-                    src={asset(`/images/rustvale/${shot.file}`)}
+                    src={asset(`/images/${shot.file}`)}
                     alt={shot.alt}
                     width={shot.width}
                     height={shot.height}

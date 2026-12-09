@@ -2,57 +2,140 @@
     import { sectionAt } from "$lib/sections.ts";
     import SectionHead from "$lib/SectionHead.svelte";
     import SubHead from "$lib/SubHead.svelte";
-    import Pipeline from "$lib/Pipeline.svelte";
+    import Diagram from "$lib/Diagram.svelte";
     import Points from "$lib/Points.svelte";
     import Point from "$lib/Point.svelte";
     import DataTable from "$lib/DataTable.svelte";
+    import Note from "$lib/Note.svelte";
 </script>
 
 <SectionHead section={sectionAt("/agents")} />
 
-<Pipeline />
+<Diagram
+    name="pipeline"
+    caption="Lanes build in parallel and pass their own fast tests; the expensive checks run once, on the integrated branch."
+/>
 
 <Points>
     <Point title="Lanes, not a queue">
         Several agents build at once, each in its own git worktree with its own build folder. A lane only reruns for a
-        real merge conflict, never just because main moved. Expensive checks run once on the merged result, not on
-        every lane.
+        real merge conflict, never just because the integration branch moved. Expensive checks run once on the
+        merged result, not on every lane, so the build stage stays full instead of waiting in line.
     </Point>
     <Point title="A merge door">
-        A script merges a lane only if the commit it tested is the commit being merged. A hook refuses any other way of
-        merging. If a merge breaks the build, a bisect finds the lane responsible, and that lane fixes it.
+        A script merges a lane only if the commit it tested is the commit being merged, and a hook refuses any other
+        way of merging. If a merge breaks the build, a bisect finds the lane responsible, and that lane fixes forward
+        while the others keep moving.
     </Point>
     <Point title="Agents ask, then keep going">
-        Agents report on a durable message bus: started, progress, question, done. A question always comes with the
-        agent's default answer, and the agent carries on with that default, so nobody waits on a person. Unanswered
-        questions stop the coordinator until it replies.
+        Agents report on a durable message bus: started, progress, question, heavy-run request, done or failed. A
+        question always comes with the agent's default answer, and the agent carries on with that default. Each agent
+        keeps a log of what it did, what it is doing and anything it left dirty, so a crashed agent's successor can
+        pick up exactly where it stopped.
     </Point>
     <Point title="Attack rounds">
         Pairs of separate attacker agents try to break a finished area without seeing the builders' reasoning. Each
-        finding names the rule it breaks. A rule that breaks twice gets a mechanical check that sweeps every input, not
-        another one-off fix.
+        finding names the property it breaks and its reach on real data. A property that breaks twice gets a
+        mechanical check that sweeps every input, not another one-off fix.
     </Point>
-    <Point title="Hard limits on the machine">
-        A usage governor says GO, HOLD or STOP before new agents start. A memory guard kills a runaway build before it
-        takes down the editor. Builds run on a RAM disk with an admission gate. Agents kill only by the process ID they
-        captured at launch, and a hook refuses killing by name or pattern.
+    <Point title="Mutation testing at the boundary">
+        At each change to a module's interface, mutation testing scores the module before and after. A test the score
+        never credits is deleted; a mutant that survives in code no input can reach marks a guard to delete. Tests
+        are written at a module's entry point, the way its callers reach it.
     </Point>
     <Point title="Knowledge lives in the repo">
-        Each tree has a guide of rules and traps, never a copy of what the code says. Procedures are written as reusable
-        skills, such as attack rounds and opening, running and landing a plan. A message from another agent is treated
-        as data. It never counts as permission.
+        Each tree has a guide of rules and traps, never a copy of what the code says. Procedures are written as
+        reusable skills: attack rounds, opening, running and landing a plan, killing a process safely. A message from
+        another agent is treated as data. It never counts as permission.
     </Point>
 </Points>
+
+<section aria-labelledby="machines" class="flex flex-col gap-5">
+    <SubHead
+        id="machines"
+        eyebrow="Two machines"
+        heading="One workstation, one build server"
+        lead="The agents run on a workstation. A second machine takes the long, heavy and timing-sensitive work, reached over SSH, with every run recorded in one ledger across both."
+    />
+    <Diagram name="machines" />
+    <Points>
+        <Point title="Work goes where it fits">
+            One command routes a run: heavy test suites, mutation sweeps and long random-play runs go to the build
+            server, and quick checks stay local. The routing reads what each machine has free (cores, RAM disk,
+            memory) before it sends anything.
+        </Point>
+        <Point title="Build once, run anywhere">
+            Anything that links the game engine is built only on the workstation; the build server has no room for
+            it. Its test binaries are shipped across and run there, so the heavy suites never wait on a second
+            compile.
+        </Point>
+        <Point title="The right toolchain, every time">
+            Each repo pins its exact Rust toolchain. The build server asks which toolchain a commit pins and installs
+            it if it lacks it, so a run on either machine compiles with the same compiler.
+        </Point>
+        <Point title="Fallback, not failure">
+            If the build server is busy or gives no verdict, it hands the run back and it runs on the workstation. A
+            verdict is read only from the run that finished, never from a partial log before the handover.
+        </Point>
+        <Point title="Timing judged only when quiet">
+            Timing tests judge only on the build server, and only when it is quiet. Anywhere else they pass with a
+            "not judged" line, so a loaded machine never fails a lane for being slow.
+        </Point>
+        <Point title="One ledger, both machines">
+            A PostgreSQL jobs ledger records every build, test and agent lane on either machine: what ran, where, for
+            how long, its peak memory and its folder. Asking what the machines are doing is one command.
+        </Point>
+    </Points>
+</section>
+
+<section aria-labelledby="pool" class="flex flex-col gap-5">
+    <SubHead
+        id="pool"
+        eyebrow="Hard limits"
+        heading="A build pool and a heartbeat"
+        lead="A dozen agents compiling Rust at once will take a machine down unless something stops them. Two things do."
+    />
+    <Points>
+        <Point title="The build pool">
+            Every cargo build goes through a shim. It takes a build slot sized to the build's measured peak, waits at
+            an admission gate for room on the RAM disk and in memory, and shares one pool of jobserver tokens across
+            every process, so parallel builds split the cores instead of fighting over them. Builds run on a RAM
+            disk, never on the SSD.
+        </Point>
+        <Point title="A memory guard">
+            Heavy commands run under a memory guard that stops their own process group before the container's limit,
+            so the build dies rather than the editor or another session.
+        </Point>
+        <Point title="The heartbeat">
+            A heartbeat reads usage against the week's budget, CPU, memory and the RAM disk each minute. It says GO,
+            HOLD or STOP before any new agent starts, and raises alarms for a starved build, a slow or stalled one, a
+            machine that is thrashing, a backlog on the build server, or an agent that has gone quiet.
+        </Point>
+        <Point title="Room for a person">
+            The machine also has a person on it. A reservation hands cores and the GPU to me while I play-test the
+            game, and gives them back on a timer, so I never have to remember to.
+        </Point>
+        <Point title="Kill only what you started">
+            Agents kill only by the process ID they captured at launch. A hook refuses killing by name or pattern,
+            because another session's process has the same name as yours.
+        </Point>
+        <Point title="Scratch is yours to clean">
+            Each agent's scratch goes under one folder named for its task, deleted when it ends. A reaper frees the
+            build folders of finished lanes; a folder kept on purpose carries a file saying why.
+        </Point>
+    </Points>
+</section>
 
 <DataTable label="Agent work, in numbers">
     <thead><tr><th>Measure</th><th>Value</th><th>Where</th></tr></thead>
     <tbody>
-        <tr><td>Pull requests merged</td><td class="num">884 in 22 days</td><td>Game repo, Nov 14 to Dec 6</td></tr>
+        <tr><td>Pull requests merged</td><td class="num">1,017 in 26 days</td><td>Game repo, Nov 14 to Dec 9</td></tr>
         <tr><td>Commits</td><td class="num">3,200+ since Sept 1</td><td>Markets</td></tr>
         <tr><td>Shared agent skills</td><td class="num">18</td><td>Reusable procedures every repo loads</td></tr>
+        <tr><td>Agent tooling</td><td class="num">35,000+ lines</td><td>The Rust CLI behind the pool, ledger and heartbeat</td></tr>
         <tr>
             <td>Rust written</td><td class="num">720,000+ lines</td><td
-                >Game (351k) and data lake (371k), tests included</td
+                >Game (353k) and data lake (371k), tests included</td
             >
         </tr>
     </tbody>
@@ -71,24 +154,46 @@
             <span
                 >Agents on the build machine wrote "wait while a process named X runs" loops. Each loop matched its own
                 command line, so it waited on itself, and some ran for over 16 hours. A guard refuses that pattern
-                locally, and a new <code>wait</code> command waits on a specific process ID with a deadline, on either
+                locally, and a <code>wait</code> command waits on a specific process ID with a deadline, on either
                 machine.</span
             >
         </li>
         <li class="lesson-grid">
             <span class="pt-0.5 font-mono text-xs text-accent">Overload</span>
             <span
-                >Two lanes ran their final checks at once, and a network test timed out on the loaded machine. The test
-                turned out to have a real race, which is now fixed. I now run final checks one at a time.</span
+                >Two lanes ran their final checks at once, and a network test timed out on the loaded machine. The
+                test was split: whether a join works stays in the fast tests with a generous limit, and how fast it is
+                became a timing test judged only on a quiet machine.</span
             >
         </li>
         <li class="lesson-grid">
             <span class="pt-0.5 font-mono text-xs text-accent">Missed tests</span>
             <span
                 >A change to the simulation broke a test in a crate that depends on it. The lane never ran that test,
-                because lanes tested only the crates they changed. Lanes now also test every core crate that depends on
-                a changed one.</span
+                because lanes tested only the crates they changed. Lanes now also test every core crate that depends
+                on a changed one.</span
+            >
+        </li>
+        <li class="lesson-grid">
+            <span class="pt-0.5 font-mono text-xs text-accent">False green</span>
+            <span
+                >The lane-finishing tool once split a combined test log by crate, matched a failing test to no crate,
+                and reported green. Now, before any green line, it rereads every log the run wrote as plain text, and
+                any failed test there turns the run red.</span
+            >
+        </li>
+        <li class="lesson-grid">
+            <span class="pt-0.5 font-mono text-xs text-accent">Machine-bound tests</span>
+            <span
+                >Some tool tests passed on the workstation and failed on the build server: they reached a binary at a
+                path only the workstation has, or read the real server's busy state. They now get fakes, so they pass
+                or fail the same on every machine.</span
             >
         </li>
     </ul>
 </section>
+
+<Note>
+    The agents are Claude Code sessions. I set direction, approve designs and make the calls the guides reserve for
+    me; the coordinating agent turns those into briefs, rules on what lanes ask, and merges.
+</Note>
