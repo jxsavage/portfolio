@@ -82,7 +82,7 @@
         />
         <ul class="flex flex-col gap-3">
             <li class="lesson-grid">
-                <span class="pt-0.5 font-mono text-xs text-accent">Oct 9 to 10</span>
+                <span class="pt-0.5 font-mono text-xs text-accent">The audit</span>
                 <span
                     >An integrity audit mapped everything from vendor bytes to a decision in eleven areas, and gave each
                     suspicion to a prover and two skeptics: one reproducing from scratch, one attacking whether the bug
@@ -99,7 +99,7 @@
                 >
             </li>
             <li class="lesson-grid">
-                <span class="pt-0.5 font-mono text-xs text-accent">Oct 10</span>
+                <span class="pt-0.5 font-mono text-xs text-accent">Raw files</span>
                 <span
                     >Measured on the raw files: one short-sale data source has 448,347 readings across 851 days where
                     every value is zero because the source was down, beside real zeros. A table that stores both as 0
@@ -107,7 +107,7 @@
                 >
             </li>
             <li class="lesson-grid">
-                <span class="pt-0.5 font-mono text-xs text-accent">Oct 19</span>
+                <span class="pt-0.5 font-mono text-xs text-accent">Attacks</span>
                 <span
                     >Attacks on the lake's own tables kept finding the warehouse wrong: dates known before they were
                     public, measured zeros where nothing was observed, rows counted twice, identity guessed. The
@@ -115,7 +115,7 @@
                 >
             </li>
             <li class="lesson-grid">
-                <span class="pt-0.5 font-mono text-xs text-accent">Oct 26</span>
+                <span class="pt-0.5 font-mono text-xs text-accent">Benchmark</span>
                 <span
                     >The benchmark check below found 32 securities carrying market values a thousand times too large,
                     which made each the biggest company in every sort.</span
@@ -166,7 +166,7 @@
             id="decision"
             eyebrow="The decision"
             heading="Types, not more care"
-            lead="On October 10 the transforms left SQL for typed Rust, tested in memory and mutation-tested. What was weighed:"
+            lead="The transforms left SQL for typed Rust, tested in memory and mutation-tested. What was weighed:"
         />
         <Points>
             <Point title="Why not better SQL">
@@ -186,7 +186,7 @@
                 analytics live in Parquet and Arrow files.
             </Point>
             <Point title="Retiring the warehouse">
-                On October 31 the plan to retire it found research still reading it: 40 of 56 analysis modules. The
+                The plan to retire it found research still reading it: 40 of 56 analysis modules. The
                 plan moves them to the lake and has production build the lake every night, switching to a new build
                 only when it rebuilds byte for byte and its checks pass.
             </Point>
@@ -215,7 +215,7 @@
                 74.9% to 78.0% and not observed from 10.9% to 6.6%, each move explained by its ruling.
             </Point>
             <Point title="Stable enough to build on">
-                By October 19 every look-ahead check passed on real data, and no source family's latest attack found
+                Before anything was built on it, every look-ahead check passed on real data, and no source family's latest attack found
                 a clear defect in existing code.
             </Point>
         </Points>
@@ -228,7 +228,7 @@
             heading="Rebuilding a landmark benchmark from scratch"
             lead="Kenneth French's data library publishes the daily factor returns that most academic finance is measured against, built from CRSP and Compustat. The lake rebuilds them from its own tables and sets them beside his. In the owner's words, it is 'a thing to observe and explain, not a fact, but realistically a great sanity check'."
         />
-        <DataTable label="The lake's factors against French's, pinned run of 2026-10-26">
+        <DataTable label="The lake's factors against French's, pinned run">
             <thead><tr><th>Factor</th><th>Daily correlation</th><th>Monthly correlation</th><th>Tracking error</th></tr></thead>
             <tbody>
                 <tr><td>Market</td><td class="num">0.9970</td><td class="num">0.9963</td><td class="num">1.50 %/yr</td></tr>
@@ -291,7 +291,7 @@
     </DataTable>
 
     <Note>
-        Sources: the integrity audit of 2026-10-09 and 10, the typed-lake design of 2026-10-10, the lake's known-errors
-        ledger, the factor check of 2026-10-26, and the plans that decided the move and the retirement.
+        Sources: the integrity audit, the typed-lake design, the lake's known-errors
+        ledger, the factor check, and the plans that decided the move and the retirement.
     </Note>
 </Technical>
