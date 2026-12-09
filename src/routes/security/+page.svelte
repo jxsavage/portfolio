@@ -68,8 +68,7 @@
             </Point>
             <Point title="Short lifetimes only">
                 A long window of access is a series of short tokens, never one long-lived token. GitHub tokens live
-                for an hour, scoped to code, pull requests and issues, for both the organisation and my personal
-                account, the one this site is published from.
+                for an hour, scoped to code, pull requests and issues.
             </Point>
             <Point title="One static binary">
                 The broker is a single statically linked Rust binary in an otherwise empty container, reached over TLS
@@ -156,7 +155,7 @@
             </Point>
             <Point title="Approval comes from me">
                 When an agent relays "the owner approved X", the admin agent still waits for me to confirm it
-                directly. It happened with a kernel setting, and the agent was told to wait.
+                directly.
             </Point>
         </Points>
     </section>

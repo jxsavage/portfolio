@@ -78,6 +78,7 @@ const options = {
     "elk.layered.spacing.nodeNodeBetweenLayers": "56",
     "elk.spacing.nodeNode": "28",
     "elk.spacing.edgeNode": "18",
+    "elk.layered.spacing.edgeNodeBetweenLayers": "26",
     "elk.spacing.edgeEdge": "14",
     "elk.spacing.edgeLabel": "6",
     "elk.edgeLabels.inline": "false",
