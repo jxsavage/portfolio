@@ -46,6 +46,11 @@
 }
 
 @layer base {
+    img {
+        max-width: 100%;
+        height: auto;
+    }
+
     h1,
     h2,
     h3 {
@@ -111,6 +116,8 @@
     width: 100%;
     border-collapse: collapse;
     font-size: 0.92rem;
+    overflow-wrap: break-word;
+    hyphens: auto;
 
     & th,
     & td {
@@ -136,7 +143,16 @@
     & td.num {
         font-family: var(--font-mono);
         font-variant-numeric: tabular-nums;
-        white-space: nowrap;
+        overflow-wrap: normal;
+    }
+
+    @media (max-width: 520px) {
+        font-size: 0.84rem;
+
+        & th,
+        & td {
+            padding: 0.5rem 0.5rem;
+        }
     }
 
     & td.num strong {

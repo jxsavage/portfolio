@@ -2,6 +2,9 @@
     import { sectionAt } from "$lib/sections.ts";
     import { vehicleImages } from "$lib/screenshots.ts";
     import SectionHead from "$lib/SectionHead.svelte";
+    import Summary from "$lib/Summary.svelte";
+    import KeyFacts from "$lib/KeyFacts.svelte";
+    import Technical from "$lib/Technical.svelte";
     import SubHead from "$lib/SubHead.svelte";
     import Diagram from "$lib/Diagram.svelte";
     import Screenshots from "$lib/Screenshots.svelte";
@@ -9,9 +12,34 @@
     import Point from "$lib/Point.svelte";
     import DataTable from "$lib/DataTable.svelte";
     import Note from "$lib/Note.svelte";
+
+    const facts = [
+        { value: "4", label: "layers: app, service, firmware, board" },
+        { value: "66,314", label: "possible requests, every one checked to be a read" },
+        { value: "7,400", label: "lines of Rust in the service and firmware" },
+        { value: "72 \u00d7 26 mm", label: "custom board, generated from code" },
+    ];
 </script>
 
 <SectionHead section={sectionAt("/vehicle")} />
+
+<Summary>
+    <p>
+        My car had an emissions fault, and the evidence for it lives in the engine computer's self-tests, built up over days of driving. Off-the-shelf tools can read that evidence, but most can also erase it or send commands to the car, and one wrong command can leave a car that will not start.
+    </p>
+    <p>
+        So I built my own diagnostics rig that can only read: an Android tablet app, a Rust service on the tablet that talks to the car, embedded firmware, and a custom circuit board that listens to the car's internal network. At every layer, sending anything other than a read is made impossible to express in the code or the hardware, rather than merely avoided.
+    </p>
+    <p>
+        The app and its service run on the tablet today and track the fault drive by drive. The board is designed; it goes to manufacture once a few design choices are settled and some dimensions are measured on the real parts.
+    </p>
+</Summary>
+
+<KeyFacts {facts} />
+
+<Technical
+    lead="The read-only rule, the service that can only say reads, and a CAN logger that cannot transmit, from firmware to the board's layout."
+>
 
 <Diagram
     name="vehicle"
@@ -147,3 +175,4 @@
     Scale: about 7,400 lines of Rust across the daemon and firmware, and 3,500 lines of Kotlin. The app screens above
     show demo data.
 </Note>
+</Technical>

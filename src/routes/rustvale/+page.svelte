@@ -2,6 +2,9 @@
     import { sectionAt } from "$lib/sections.ts";
     import { rustvaleScreenshots } from "$lib/screenshots.ts";
     import SectionHead from "$lib/SectionHead.svelte";
+    import Summary from "$lib/Summary.svelte";
+    import KeyFacts from "$lib/KeyFacts.svelte";
+    import Technical from "$lib/Technical.svelte";
     import SubHead from "$lib/SubHead.svelte";
     import Diagram from "$lib/Diagram.svelte";
     import Screenshots from "$lib/Screenshots.svelte";
@@ -9,11 +12,41 @@
     import Point from "$lib/Point.svelte";
     import DataTable from "$lib/DataTable.svelte";
     import Note from "$lib/Note.svelte";
+
+    const facts = [
+        { value: "353,000", label: "lines of Rust" },
+        { value: "36", label: "crates; only 2 touch the graphics engine" },
+        { value: "~2,500", label: "automated tests" },
+        { value: "1,017", label: "pull requests merged in 26 days" },
+    ];
 </script>
 
 <SectionHead section={sectionAt("/rustvale")} />
 
+<Summary>
+    <p>
+        Rustvale is a co-op farming and automation game I am building in Rust: a world of diggable voxel terrain, robots to automate, and multiplayer between Linux and Windows machines.
+    </p>
+    <p>
+        The hard problem is multiplayer. To keep network traffic tiny, the machines send each other only what the players pressed, and each one runs the whole game itself. That only works if every machine computes exactly the same world, every tick, forever; one rounding difference and the games drift apart. So the game's rules use no floating-point math, a check scans the compiled program to prove it, and recorded games are replayed to catch any drift.
+    </p>
+    <p>
+        The game logic is kept apart from the graphics engine, so almost everything is tested without opening a window, and the whole codebase is built by a team of AI agents working in parallel.
+    </p>
+</Summary>
+
+<KeyFacts {facts} />
+
 <Screenshots shots={rustvaleScreenshots.slice(0, 1)} />
+
+<Technical
+    lead="Why lockstep multiplayer drives the design, how the code is shaped around it, how the world is built, and what was measured."
+>
+<Diagram
+    name="lockstep"
+    caption="Only inputs cross the network; each peer computes the world, and state hashes catch a desync."
+/>
+
 
 <section aria-labelledby="lockstep" class="flex flex-col gap-5">
     <SubHead
@@ -22,7 +55,6 @@
         heading="Every machine computes the same world"
         lead="In deterministic lockstep, peers exchange only their players' inputs, and each runs the whole simulation itself. That keeps network traffic tiny and makes cheating by editing state pointless, but it means the simulation must give bit-identical results on every machine, every tick, forever."
     />
-    <Diagram name="lockstep" />
     <Points>
         <Point title="No floats in the simulation">
             Floating-point math can differ between CPUs and compilers, so simulation state is fixed point throughout.
@@ -96,7 +128,8 @@
             exactly.
         </Point>
         <Point title="Meshing and far land">
-            Chunk meshes are cached, so a warm start builds its first frame in about a second, and the far landscape
+            Chunk meshes are built off the main thread and cached on disk, so a warm start builds its first frame in
+            about a second, and the far landscape
             is drawn at lower detail beyond the loaded area. Mesh output is pinned by hash, so a rendering change
             that was not meant to move a byte is caught.
         </Point>
@@ -114,12 +147,12 @@
     <DataTable label="Measured changes, before and after">
         <thead><tr><th>Change</th><th>Before</th><th>After</th></tr></thead>
         <tbody>
-            <tr><td>Save file (seed plus changes)</td><td class="num">2.1 MB</td><td class="num"><strong>13 KB</strong></td></tr>
             <tr>
                 <td>Load after a 200-chunk trip (drop far land)</td><td class="num">38.7 s</td><td class="num"
                     ><strong>4.7 s</strong></td
                 >
             </tr>
+            <tr><td>World file after that trip</td><td class="num">59 KB</td><td class="num"><strong>18 KB</strong></td></tr>
             <tr><td>Memory after that trip</td><td class="num">138 MB</td><td class="num"><strong>75 MB</strong></td></tr>
             <tr>
                 <td>Meshes for a first frame, empty cache vs. warm cache (one thread)</td><td class="num">19.9 s</td><td
@@ -127,19 +160,14 @@
                 >
             </tr>
             <tr>
-                <td>Unbuilt chunks reached gliding at 60 tiles/s</td><td class="num">109 of 150</td><td class="num"
-                    ><strong>0 of 150</strong></td
+                <td>Unbuilt chunks under a player gliding at 45 tiles/s</td><td class="num">11 of 112</td><td class="num"
+                    ><strong>0 of 112</strong></td
                 >
             </tr>
             <tr>
                 <td>Ground moved next to a dig</td><td class="num">1.29 levels</td><td class="num"
                     ><strong>0.10 levels</strong></td
                 >
-            </tr>
-            <tr>
-                <td>Simulation integration tests, after optimizing the hot crates in test builds</td><td class="num"
-                    >50+ min</td
-                ><td class="num"><strong>5.4 min</strong></td>
             </tr>
         </tbody>
     </DataTable>
@@ -148,3 +176,4 @@
         request that made the change.
     </Note>
 </div>
+</Technical>

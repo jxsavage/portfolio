@@ -8,12 +8,11 @@
 </script>
 
 <figure class="flex flex-col gap-2">
-    <div class="overflow-x-auto rounded-md border border-rule bg-panel p-3">
+    <div class="rounded-md border border-rule bg-panel p-3">
         {#each ["light", "dark"] as const as variant (variant)}
             <img
-                class={`theme-${variant} mx-auto h-auto w-full`}
-                style:max-width={`${diagram.width}px`}
-                style:min-width={`${Math.min(diagram.width, Math.round(diagram.width * 0.6))}px`}
+                class={`theme-${variant} mx-auto h-auto w-full max-w-full`}
+                style:max-width={`min(100%, ${diagram.width}px)`}
                 src={asset(`/diagrams/${name}-${variant}.png`)}
                 alt={diagram.alt}
                 width={diagram.width}

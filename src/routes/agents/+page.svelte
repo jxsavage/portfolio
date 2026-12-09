@@ -1,15 +1,43 @@
 <script lang="ts">
     import { sectionAt } from "$lib/sections.ts";
     import SectionHead from "$lib/SectionHead.svelte";
+    import Summary from "$lib/Summary.svelte";
+    import KeyFacts from "$lib/KeyFacts.svelte";
+    import Technical from "$lib/Technical.svelte";
     import SubHead from "$lib/SubHead.svelte";
     import Diagram from "$lib/Diagram.svelte";
     import Points from "$lib/Points.svelte";
     import Point from "$lib/Point.svelte";
     import DataTable from "$lib/DataTable.svelte";
     import Note from "$lib/Note.svelte";
+
+    const facts = [
+        { value: "1,017", label: "pull requests merged in 26 days, one repo" },
+        { value: "2", label: "machines sharing one build pool and ledger" },
+        { value: "35,000+", label: "lines of Rust in the agent tooling" },
+        { value: "18", label: "shared skills every repo loads" },
+    ];
 </script>
 
 <SectionHead section={sectionAt("/agents")} />
+
+<Summary>
+    <p>
+        One AI coding agent is fast but works one thing at a time, and a crowd of them collides: they overload the machine, break each other's merges, and report work as passing when it is not. I wanted the speed of many agents without that mess, so I built the system they work in.
+    </p>
+    <p>
+        A coordinating agent turns my decisions into briefs and splits the work into lanes. Each lane is its own agent in its own copy of the code. Work merges only through a door that checks the exact commit that was tested, and builds share a pool across two machines, a workstation and a build server, with hard limits on CPU, memory and usage.
+    </p>
+    <p>
+        In the game's repository alone, that setup merged 1,017 pull requests in 26 days, and the same system built every other project on this site.
+    </p>
+</Summary>
+
+<KeyFacts {facts} />
+
+<Technical
+    lead="How the work is split, merged and kept within the machines: the pipeline, the two machines, the build pool, and the mistakes that became rules."
+>
 
 <Diagram
     name="pipeline"
@@ -197,3 +225,4 @@
     The agents are Claude Code sessions. I set direction, approve designs and make the calls the guides reserve for
     me; the coordinating agent turns those into briefs, rules on what lanes ask, and merges.
 </Note>
+</Technical>
