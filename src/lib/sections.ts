@@ -1,5 +1,5 @@
 export type Section = {
-    readonly route: "/agents" | "/security" | "/markets" | "/rustvale";
+    readonly route: "/agents" | "/security" | "/markets" | "/rustvale" | "/vehicle" | "/crawler";
     readonly label: string;
     readonly eyebrow: string;
     readonly heading: string;
@@ -10,7 +10,7 @@ export type Section = {
 export const overview = {
     route: "/",
     label: "Overview",
-    heading: "Three Systems, Many Agents",
+    heading: "Systems Built with Many Agents",
 } as const;
 
 export const sections = [
@@ -19,7 +19,7 @@ export const sections = [
         label: "How it's built",
         eyebrow: "How it's built",
         heading: "Running AI agents like an engineering team",
-        lead: "One coordinating agent plans the work and splits it into lanes. Each lane is a separate agent working in its own copy of the repo. A lane's work merges only through a door script, which checks that lane's test results first.",
+        lead: "One coordinating agent plans the work and splits it into lanes. Each lane is a separate agent working in its own copy of the repo, building on a shared pool across two machines. A lane's work merges only through a door script, which checks that lane's test results first.",
         summary: "One coordinating agent plans the work and splits it into lanes.",
     },
     {
@@ -45,6 +45,22 @@ export const sections = [
         heading: "Rustvale: a deterministic multiplayer voxel game",
         lead: "A co-op farming and automation game in Rust and Bevy. Multiplayer is deterministic lockstep with Linux and Windows cross-play: only player inputs cross the network, and every machine computes the same world.",
         summary: "A co-op farming and automation game in Rust and Bevy.",
+    },
+    {
+        route: "/vehicle",
+        label: "Vehicle rig",
+        eyebrow: "Embedded and hardware",
+        heading: "A read-only car diagnostics rig",
+        lead: "An Android tablet app, a Rust daemon, embedded Rust firmware and a custom CAN board, built to read a car's diagnostics and never write to it. Read-only is held by construction at every layer, not by care.",
+        summary: "App, daemon, firmware and board that read a car and can never write to it.",
+    },
+    {
+        route: "/crawler",
+        label: "Web crawler",
+        eyebrow: "Applied AI",
+        heading: "A web crawler with a fast model in the loop",
+        lead: "A crawler that splits the work the way people do: a fast model makes the quick judgment of what a page is showing, and deterministic code does the careful work of extracting facts from it.",
+        summary: "A fast model judges each page; deterministic code extracts the facts.",
     },
 ] as const satisfies readonly Section[];
 

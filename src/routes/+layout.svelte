@@ -29,6 +29,18 @@
 
 <div class="flex min-h-screen flex-col px-4">
     <header class="mx-auto w-full max-w-page pt-6">
+        <div class="flex justify-end pb-2">
+            <!-- Shown by the theme script in app.html; without JavaScript the page stays dark and the button
+                 stays hidden, since it could do nothing. -->
+            <button
+                id="theme-toggle"
+                type="button"
+                hidden
+                class="rounded-sm border border-rule bg-panel px-2.5 py-1 font-mono text-xs text-muted transition-colors hover:text-ink"
+            >
+                Light theme
+            </button>
+        </div>
         <nav aria-label="Sections" class="border-b border-rule">
             <ul class="-mb-px flex flex-wrap gap-x-5 gap-y-1">
                 {#each tabs as tab (tab.route)}

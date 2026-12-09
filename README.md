@@ -29,8 +29,29 @@ Each tab is a route under `src/routes/`. The tab list, headings and lead paragra
 
 ## Add screenshots
 
-1. Save each screenshot as WebP, under 500 KB, in `static/images/rustvale/`.
-2. Add an entry for it to `rustvaleScreenshots` in `src/lib/screenshots.ts`.
+1. Save each screenshot as WebP, under 500 KB, in a folder under `static/images/`.
+2. Add an entry for it, with its path under `static/images/`, to a list in `src/lib/screenshots.ts`.
+
+## Diagrams
+
+Every page shows at least one diagram, and the test fails otherwise. `diagrams/specs.ts` declares each
+diagram's boxes and links; `deno task diagrams` lays them out with ELK (layered, orthogonal routing), writes
+the draw.io sources to `diagrams/src/` in a light and a dark palette, and, with `DRAWIO` set to the draw.io
+desktop binary, exports both to `static/diagrams/` and rewrites `src/lib/diagrams.ts` with their sizes and
+alt text. The exporter is an Electron app, so it runs under `xvfb-run`:
+
+```bash
+DRAWIO=/path/to/drawio deno task diagrams
+```
+
+Edit the spec and regenerate rather than editing a `.drawio` file, which the next run overwrites.
+
+## Theme
+
+The site is dark by default and ignores the system setting. A toggle in the header switches it, and the
+choice is kept in `localStorage`. The one script on each page, in `src/app.html`, applies the saved theme and
+wires the toggle; without JavaScript the page stays dark and the toggle stays hidden. Each diagram ships in
+both palettes and CSS shows the one matching the theme.
 
 ## Deploy
 

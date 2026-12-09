@@ -27,14 +27,16 @@
         "svelte": "npm:svelte@5.57.0",
         "tailwindcss": "npm:tailwindcss@4.3.3",
         "@tailwindcss/vite": "npm:@tailwindcss/vite@4.3.3",
-        "@std/assert": "jsr:@std/assert@1.0.19"
+        "@std/assert": "jsr:@std/assert@1.0.19",
+        "elkjs": "npm:elkjs@0.12.2"
     },
     "tasks": {
         "sync": "deno run -A npm:@sveltejs/kit@2.70.3 sync",
         "dev": "deno run -A npm:vite@6.4.3 dev",
         "build": "deno run -A npm:vite@6.4.3 build",
-        "check": "deno task sync && deno check *.mjs *.ts && deno run -A npm:svelte-check@4.7.4 --tsconfig ./tsconfig.json --fail-on-warnings",
+        "check": "deno task sync && deno check *.mjs *.ts diagrams/*.ts && deno run -A npm:svelte-check@4.7.4 --tsconfig ./tsconfig.json --fail-on-warnings",
         "test": "deno test --allow-read --allow-run --allow-env",
-        "deploy": "deno run --allow-read --allow-write --allow-run --allow-env deploy.ts"
+        "deploy": "deno run --allow-read --allow-write --allow-run --allow-env deploy.ts",
+        "diagrams": "deno run --allow-read --allow-write --allow-run --allow-env diagrams/generate.ts"
     }
 }

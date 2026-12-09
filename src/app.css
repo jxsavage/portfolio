@@ -21,22 +21,28 @@
 }
 
 /* Unlayered on purpose: Tailwind emits the light values inside its theme layer, and only an unlayered
-   rule is sure to win over it. */
+   rule is sure to win over it. The theme follows the page's data-theme alone, never the system setting:
+   the owner chose dark by default and a visitor's own toggle as the only override. */
 :root {
     color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-    :root {
-        color-scheme: dark;
-        --color-paper: #10131a;
-        --color-panel: #171b24;
-        --color-ink: #e7eaf2;
-        --color-muted: #a3abbd;
-        --color-rule: #2a3040;
-        --color-accent: #8ea4ff;
-        --color-accent-soft: #1f2744;
-        --color-good: #5fcf98;
-    }
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --color-paper: #10131a;
+    --color-panel: #171b24;
+    --color-ink: #e7eaf2;
+    --color-muted: #a3abbd;
+    --color-rule: #2a3040;
+    --color-accent: #8ea4ff;
+    --color-accent-soft: #1f2744;
+    --color-good: #5fcf98;
+}
+
+/* Each diagram ships in both palettes; only the one matching the theme is shown, and a hidden lazy image
+   is never fetched. */
+:root[data-theme="dark"] .theme-light,
+:root:not([data-theme="dark"]) .theme-dark {
+    display: none;
 }
 
 @layer base {

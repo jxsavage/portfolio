@@ -69,9 +69,29 @@ Deno.test("each page marks its own tab, and only that one, as current", () => {
     }
 });
 
-Deno.test("pages carry no script, so they work with JavaScript off", () => {
+Deno.test("pages carry only the theme script, and default to dark without it", () => {
     for (const tab of tabs) {
-        assert(!/<script\b/.test(htmlFor(tab.route)), `${tab.route} ships a script`);
+        const html = htmlFor(tab.route);
+        const scripts = [...html.matchAll(/<script\b([^>]*)>/g)].map((m) => m[1]?.trim() ?? "");
+        assertEquals(scripts, ['id="theme"'], `${tab.route} scripts`);
+        assert(/<html lang="en" data-theme="dark">/.test(html), `${tab.route} is not dark by default`);
+        assert(/<button\b[^>]*id="theme-toggle"[^>]*\bhidden\b/s.test(html), `${tab.route} shows a toggle that needs JavaScript`);
+    }
+});
+
+Deno.test("every diagram a page shows exists in both palettes", () => {
+    for (const tab of tabs) {
+        for (const m of htmlFor(tab.route).matchAll(/src="[^"]*\/diagrams\/([a-z-]+)-(light|dark)\.png"/g)) {
+            for (const variant of ["light", "dark"]) {
+                Deno.statSync(`${build}/diagrams/${m[1]}-${variant}.png`);
+            }
+        }
+    }
+});
+
+Deno.test("every page shows at least one diagram", () => {
+    for (const tab of tabs) {
+        assert(/\/diagrams\/[a-z-]+-dark\.png/.test(htmlFor(tab.route)), `${tab.route} has no diagram`);
     }
 });
 
