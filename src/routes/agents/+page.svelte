@@ -157,15 +157,20 @@
 <DataTable label="Agent work, in numbers">
     <thead><tr><th>Measure</th><th>Value</th><th>Where</th></tr></thead>
     <tbody>
-        <tr><td>Pull requests merged</td><td class="num">1,000+</td><td>Game repo</td></tr>
-        <tr><td>Commits</td><td class="num">3,200+</td><td>Markets</td></tr>
-        <tr><td>Shared agent skills</td><td class="num">18</td><td>Reusable procedures every repo loads</td></tr>
-        <tr><td>Agent tooling</td><td class="num">35,000+ lines</td><td>The Rust CLI behind the pool, ledger and heartbeat</td></tr>
+        <tr><td>Pull requests merged</td><td class="num">1,000+</td><td>Game repo alone</td></tr>
+        <tr><td>Commits</td><td class="num">13,000+</td><td>All seven repositories</td></tr>
         <tr>
-            <td>Rust written</td><td class="num">720,000+ lines</td><td
-                >Game (353k) and data lake (371k), tests included</td
+            <td>Code written</td><td class="num">1.4M lines</td><td
+                >Rust 918k, C# 256k, Python 113k, TypeScript 71k, plus SQL, shaders, Kotlin and Svelte; tests included</td
             >
         </tr>
+        <tr><td>Documentation and research</td><td class="num">700,000+ lines</td><td>Guides, plans, research notes and design docs</td></tr>
+        <tr><td>Data and fixtures</td><td class="num">1.4M lines</td><td>Content tables, traces, test data and configuration</td></tr>
+        <tr><td>Reference sources</td><td class="num">120,000+ lines</td><td>Third-party sources collected for study, not written here</td></tr>
+        <tr><td>Everything tracked</td><td class="num">15,000 files, 490 MB</td><td>All seven repositories, art and models included</td></tr>
+        <tr><td>Agent session transcripts</td><td class="num">6,100+ sessions, 12 GB</td><td>The longest single session alone is 1.8 GB</td></tr>
+        <tr><td>Shared agent skills</td><td class="num">18</td><td>Reusable procedures every repo loads</td></tr>
+        <tr><td>Agent tooling</td><td class="num">35,000+ lines</td><td>The Rust CLI behind the pool, ledger and heartbeat</td></tr>
     </tbody>
 </DataTable>
 

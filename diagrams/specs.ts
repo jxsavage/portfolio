@@ -119,7 +119,7 @@ export const diagrams: readonly Diagram[] = [
                 ],
             },
             { id: "admin", title: "Admin session", sub: "token in a vault sealed\nto the hardware keys", kind: "warn" },
-            { id: "gh", title: "GitHub", sub: "org and personal account", kind: "plain" },
+            { id: "gh", title: "GitHub", sub: "API and git", kind: "plain" },
         ],
         links: [
             { from: "agent", to: "always", label: "TLS 1.3, pinned CA" },
