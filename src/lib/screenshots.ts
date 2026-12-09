@@ -45,7 +45,45 @@ export const rustvaleScreenshots: readonly Screenshot[] = [
     },
 ];
 
-export const vehicleImages: readonly Screenshot[] = [
+export const vehicleApp: readonly Screenshot[] = [
+    {
+        file: "vehicle/app-drive.webp",
+        alt: "A tablet screen showing a check-engine banner, speed, engine speed, coolant and battery tiles, and five-minute charts.",
+        caption: "Drive: the warning light, live values and the last five minutes at a glance.",
+        width: 1340,
+        height: 800,
+    },
+    {
+        file: "vehicle/app-codes.webp",
+        alt: "A tablet screen listing stored, pending and permanent trouble codes, with the freeze frame recorded when the code set.",
+        caption: "Codes: stored, pending and permanent, each named, with the freeze frame captured when it set.",
+        width: 1340,
+        height: 800,
+    },
+    {
+        file: "vehicle/app-readiness.webp",
+        alt: "A tablet screen listing readiness monitors and on-board self-test results, with failing tests explained.",
+        caption: "Readiness: whether the car would pass an emissions test, and each self-test decoded and explained.",
+        width: 1340,
+        height: 800,
+    },
+    {
+        file: "vehicle/app-egr.webp",
+        alt: "A chart of the EGR self-test's value falling drive by drive until it crosses its minimum.",
+        caption: "A self-test's result, drive by drive, crossing its limit.",
+        width: 1340,
+        height: 800,
+    },
+    {
+        file: "vehicle/app-sessions.webp",
+        alt: "A tablet screen listing drives and a shop visit, with one drive's duration, distance, hottest coolant and new codes.",
+        caption: "Sessions: each drive and shop visit, with what changed in it.",
+        width: 1340,
+        height: 800,
+    },
+];
+
+export const vehicleHardware: readonly Screenshot[] = [
     {
         file: "vehicle/board-top.webp",
         alt: "A rendered two-layer circuit board with an OBD cable entry, two CAN transceivers, a buck converter and labelled pigtail holes.",
@@ -59,26 +97,5 @@ export const vehicleImages: readonly Screenshot[] = [
         caption: "Its case, generated in build123d and sliced for printing; the in-car copy prints in ASA.",
         width: 610,
         height: 655,
-    },
-    {
-        file: "vehicle/app-drive.webp",
-        alt: "A tablet screen showing a check-engine banner, speed, engine speed, coolant and battery tiles, and five-minute charts.",
-        caption: "The app's drive screen, on demo data.",
-        width: 1340,
-        height: 800,
-    },
-    {
-        file: "vehicle/app-readiness.webp",
-        alt: "A tablet screen listing readiness monitors and Mode $06 test results, with failing tests explained.",
-        caption: "Readiness, with each Mode $06 test decoded and explained.",
-        width: 1340,
-        height: 800,
-    },
-    {
-        file: "vehicle/app-egr.webp",
-        alt: "A chart of the EGR monitor's test value falling drive by drive until it crosses its minimum.",
-        caption: "The EGR monitor's result, drive by drive, crossing its limit.",
-        width: 1340,
-        height: 800,
     },
 ];
