@@ -1,14 +1,42 @@
 <script lang="ts">
     import { sectionAt } from "$lib/sections.ts";
     import SectionHead from "$lib/SectionHead.svelte";
+    import Summary from "$lib/Summary.svelte";
+    import KeyFacts from "$lib/KeyFacts.svelte";
+    import Technical from "$lib/Technical.svelte";
     import SubHead from "$lib/SubHead.svelte";
     import Diagram from "$lib/Diagram.svelte";
     import Points from "$lib/Points.svelte";
     import Point from "$lib/Point.svelte";
     import Note from "$lib/Note.svelte";
+
+    const facts = [
+        { value: "0", label: "long-lived secrets in the agents' containers" },
+        { value: "1 hour", label: "lifetime of a token an agent receives" },
+        { value: "8 hours", label: "longest unlock window the design allows" },
+        { value: "1", label: "static binary holding the keys" },
+    ];
 </script>
 
 <SectionHead section={sectionAt("/security")} />
+
+<Summary>
+    <p>
+        AI agents run shell commands for hours with nobody watching. If they held real credentials, one confused agent, or anything that reached its session, could take them or widen its own access.
+    </p>
+    <p>
+        So the agents hold no secrets at all. A small credential broker, a single Rust program, holds them. Agents ask it for a named operation, such as access to one repository, and get back a token that expires within an hour; the key behind it never leaves the broker. Riskier operations are designed to stay locked until I unlock them with a hardware key, for a capped window.
+    </p>
+    <p>
+        Every agent's GitHub access on this platform goes through the broker today, including the access that published this site.
+    </p>
+</Summary>
+
+<KeyFacts {facts} />
+
+<Technical
+    lead="The threat model, the broker's design and its two tiers, and the platform around it."
+>
 
 <Diagram
     name="broker"
@@ -111,3 +139,4 @@
     Stage one, the GitHub always-on tier, is what runs today; every agent's git and GitHub access goes through it,
     including the access this site was published with.
 </Note>
+</Technical>

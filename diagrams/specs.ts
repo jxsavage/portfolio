@@ -4,7 +4,7 @@ export const diagrams: readonly Diagram[] = [
     {
         name: "overview",
         alt: "The owner briefs a coordinating agent, which runs lane agents in parallel. Their work reaches each system only through a merge door, on a platform of two machines, a build pool, a jobs ledger and a credential broker.",
-        direction: "RIGHT",
+        direction: "DOWN",
         nodes: [
             { id: "owner", title: "Owner", sub: "decisions, approvals", kind: "plain" },
             { id: "coord", title: "Coordinator agent", sub: "plans, briefs, rules" },
@@ -44,7 +44,7 @@ export const diagrams: readonly Diagram[] = [
     {
         name: "pipeline",
         alt: "The coordinator launches lanes; each lane runs its fast tests; the merge door merges green lanes into next; heavy tests and attack rounds run on next; green work is promoted to main.",
-        direction: "RIGHT",
+        direction: "DOWN",
         nodes: [
             { id: "coord", title: "Coordinator", sub: "plans, briefs" },
             { id: "a", title: "Lane A", sub: "fast tests", kind: "plain" },
@@ -70,7 +70,7 @@ export const diagrams: readonly Diagram[] = [
     {
         name: "machines",
         alt: "The workstation runs the agents, the build pool, engine builds, the heartbeat and the jobs ledger. It sends heavy suites, mutation testing and timed runs to the build server over SSH; the server installs the exact toolchain a commit pins and returns a verdict, or hands the run back.",
-        direction: "RIGHT",
+        direction: "DOWN",
         nodes: [
             {
                 id: "ws",
@@ -106,9 +106,10 @@ export const diagrams: readonly Diagram[] = [
     {
         name: "broker",
         alt: "An agent with no secrets asks the broker over pinned TLS. The broker holds the GitHub App key, mints a one-hour scoped token and returns it; the agent uses it against GitHub. Locked operations open only after the owner's hardware-key unlock, for a capped window.",
-        direction: "RIGHT",
+        direction: "DOWN",
         nodes: [
             { id: "agent", title: "Agent", sub: "dev container,\nholds no secrets", kind: "plain" },
+            { id: "owner", title: "Owner", sub: "hardware key", kind: "model" },
             {
                 id: "broker",
                 title: "Broker (one static binary)",
@@ -119,42 +120,55 @@ export const diagrams: readonly Diagram[] = [
                 ],
             },
             { id: "gh", title: "GitHub", sub: "API and git", kind: "plain" },
-            { id: "owner", title: "Owner", sub: "hardware key", kind: "model" },
         ],
         links: [
             { from: "agent", to: "always", label: "TLS 1.3, pinned CA" },
             { from: "key", to: "gh", label: "mint scoped token" },
             { from: "always", to: "agent", dashed: true, label: "1-hour token" },
-            { from: "agent", to: "gh", label: "push, PRs" },
             { from: "owner", to: "locked", label: "unlock, capped at 8 h" },
         ],
     },
     {
         name: "lake",
-        alt: "Bronze holds files as landed; silver holds each source's readings by era and dated facts; gold holds what the books read; research holds features under study. Mechanical checks hold no look-ahead, same inputs to same bytes, and agreement with published factors.",
-        direction: "RIGHT",
+        alt: "Before: landed files in PostgreSQL ran through SQL models into silver and gold tables, checked only by column tests at run time. After: the same landed files are exported, parsed by an adapter per format era into typed facts that carry when each value became known and whether it was measured, claimed or not observed, built into gold, and checked by twice-built look-ahead tests, byte-for-byte rebuilds and a comparison with published factors.",
+        direction: "DOWN",
         nodes: [
-            { id: "bronze", title: "bronze", sub: "files as landed,\nnever changed", kind: "plain" },
-            { id: "silver", title: "silver", sub: "readings by era,\ndated facts" },
-            { id: "gold", title: "gold", sub: "what the books read" },
-            { id: "research", title: "research", sub: "features under study", kind: "plain" },
-            { id: "look", title: "No look-ahead", sub: "build at a cut T and from all;\nrows known by T must agree", kind: "good" },
-            { id: "same", title: "lake same", sub: "rebuild from nothing,\nbyte compare", kind: "good" },
-            { id: "factors", title: "Factor agreement", sub: "rebuilt factors\nvs published", kind: "good" },
+            {
+                id: "before",
+                title: "Before: the dbt warehouse",
+                children: [
+                    { id: "b_bronze", title: "Landed files", sub: "PostgreSQL bronze", kind: "plain" },
+                    { id: "b_silver", title: "SQL models", sub: "237 of them, silver and gold;\na column is text or a number", kind: "plain" },
+                    { id: "b_gold", title: "Research tables", sub: "what research read", kind: "plain" },
+                    { id: "b_check", title: "Column tests", sub: "not null, unique,\nat run time", kind: "warn" },
+                ],
+            },
+            {
+                id: "after",
+                title: "After: the typed lake",
+                children: [
+                    { id: "a_bronze", title: "Landed files", sub: "the same bronze, exported", kind: "plain" },
+                    { id: "a_adapt", title: "Era adapters", sub: "one per source format era,\npinned by what it yields" },
+                    { id: "a_silver", title: "Typed facts", sub: "known time on every value;\nmeasured, claimed or not observed" },
+                    { id: "a_gold", title: "Gold and research", sub: "identity by date, units in the type" },
+                    { id: "a_check", title: "Proof", sub: "look-ahead built twice,\nbyte-for-byte rebuild,\nFrench's factors", kind: "good" },
+                ],
+            },
         ],
         links: [
-            { from: "bronze", to: "silver", label: "era adapters" },
-            { from: "silver", to: "gold" },
-            { from: "gold", to: "research" },
-            { from: "silver", to: "look", dashed: true, label: "checked by" },
-            { from: "gold", to: "same", dashed: true, label: "checked by" },
-            { from: "gold", to: "factors", dashed: true, label: "checked by" },
+            { from: "b_bronze", to: "b_silver" },
+            { from: "b_silver", to: "b_gold" },
+            { from: "b_gold", to: "b_check", dashed: true },
+            { from: "a_bronze", to: "a_adapt" },
+            { from: "a_adapt", to: "a_silver" },
+            { from: "a_silver", to: "a_gold" },
+            { from: "a_gold", to: "a_check", dashed: true },
         ],
     },
     {
         name: "lockstep",
         alt: "Each peer feeds the same inputs into its own simulation, which uses fixed-point math only, and compares state hashes to catch a desync. Core crates decide everything as plain data; the Bevy client shell only reads devices and applies results.",
-        direction: "RIGHT",
+        direction: "DOWN",
         nodes: [
             {
                 id: "peerA",
@@ -217,7 +231,7 @@ export const diagrams: readonly Diagram[] = [
     {
         name: "crawler",
         alt: "The browser opens a page; a fast model judges whether it is ready, loading, empty or unexpected; code extracts facts only from a ready page. A route memory replays known paths without the model, and when that code stops matching, the model takes the page back.",
-        direction: "RIGHT",
+        direction: "DOWN",
         nodes: [
             { id: "queue", title: "Goal and URLs", kind: "plain" },
             { id: "browser", title: "Browser", sub: "extension over a\nWebSocket bridge" },

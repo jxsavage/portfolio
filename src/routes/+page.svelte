@@ -23,9 +23,14 @@
     <h1 class="text-hero font-bold tracking-tight">{overview.heading}</h1>
     <p class="max-w-prose text-lg text-muted">
         Since September I have built a set of production-grade systems with a team of AI coding agents working in
-        parallel: a multiplayer game engine, a typed data lake, a read-only car diagnostics rig from board to app, and
-        a web crawler with a model in the loop. Many agents, run with tests, reviews and hard limits, build faster than
-        one agent and stay correct. These pages cover how I run them, what they built, and the numbers.
+        parallel, each one aimed at a specific problem: a multiplayer game that must compute the same world on every
+        machine, a data lake that had to stop silent errors in ten years of market data, a car diagnostics rig that can
+        never write to the car, and a web crawler that does not need a new rule for every site.
+    </p>
+    <p class="max-w-prose text-muted">
+        Underneath them is the system the agents work in: lanes in parallel across two machines, a merge door that
+        checks every change, and a broker so no agent holds a secret. Each page starts with a short summary for anyone,
+        then the technical detail for engineers.
     </p>
     <ul class="mt-1 flex flex-wrap gap-2" aria-label="Languages and tools">
         {#each chips as chip (chip)}

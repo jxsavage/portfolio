@@ -2,134 +2,296 @@
     import { sectionAt } from "$lib/sections.ts";
     import SectionHead from "$lib/SectionHead.svelte";
     import SubHead from "$lib/SubHead.svelte";
+    import Summary from "$lib/Summary.svelte";
+    import KeyFacts from "$lib/KeyFacts.svelte";
+    import Technical from "$lib/Technical.svelte";
     import Diagram from "$lib/Diagram.svelte";
     import Points from "$lib/Points.svelte";
     import Point from "$lib/Point.svelte";
     import DataTable from "$lib/DataTable.svelte";
     import Note from "$lib/Note.svelte";
+
+    const facts = [
+        { value: "255", label: "confirmed data defects found by the audit" },
+        { value: "~10 years", label: "of public market and filing data, 2016 to today" },
+        { value: "0.997", label: "daily correlation with a published benchmark" },
+        { value: "371,000", label: "lines of Rust, about 55 crates" },
+    ];
 </script>
 
 <SectionHead section={sectionAt("/markets")} />
 
-<Diagram
-    name="lake"
-    caption="Data moves through four stages, and each stage's properties are held by checks that run the build twice and compare."
-/>
+<Summary>
+    <p>
+        A market-research system is only as good as the data under it. Mine started on a conventional warehouse: SQL
+        models in dbt over PostgreSQL, turning about ten years of public filings, prices and market data into tables.
+        It ran every night and looked fine.
+    </p>
+    <p>
+        Then an audit went looking for silent errors and confirmed 255 of them. Values were recorded as known before
+        they were public. Days a source was down were stored as real zeros. Figures in different currencies were
+        divided by each other. A reused ticker joined two different companies. SQL has no way to say "this value is
+        only knowable from 4:05 pm on this date" or "this is a guess, not a measurement", so none of it showed up as an
+        error.
+    </p>
+    <p>
+        I replaced the warehouse with a typed data lake in Rust, where those mistakes cannot be written down: every
+        value carries when it became known, whether it was measured or only claimed, its company by date and its
+        currency. Every inconsistency left in the data is counted and explained rather than hidden. As proof, the lake
+        rebuilds a landmark set of published academic benchmarks from its own tables and matches their daily moves
+        with a correlation of 0.997.
+    </p>
+</Summary>
 
-<section aria-labelledby="judged" class="flex flex-col gap-5">
-    <SubHead
-        id="judged"
-        eyebrow="The rule"
-        heading="Judged against the files, never the SQL"
-        lead="The lake replaces a dbt warehouse one table at a time, but agreement with the old SQL is not evidence. Attacks on the lake showed the SQL wrong in many places: dates known before they were public, measured zeros where nothing was observed, rows counted twice."
+<KeyFacts {facts} />
+
+<Technical
+    lead="Where it started, what went wrong in the order it was found, what was decided, and where it ended up: each step from the dated audit, plan and research notes."
+>
+    <Diagram
+        name="lake"
+        caption="Before and after. The landed files are the same; what changed is that every value now carries its meaning in its type, and each property has a check that runs the build and compares."
     />
-    <Points>
-        <Point title="A difference is a question">
-            When the lake and the SQL disagree, the difference is explained by a finding of the lake's or a fault of
-            the SQL's, with the source files that show it. It is never closed by making the lake reproduce the SQL.
-        </Point>
-        <Point title="The standard sets the question">
-            Where an industry construct exists, such as total and delisting returns, permanent security and company
-            identifiers, or a currency per reported figure, the lake builds that construct and follows its
-            convention as far as the files support it. Thinner data is never a reason for a weaker definition.
-        </Point>
-        <Point title="Three states, not a guess">
-            A value is measured, known to be absent, or not observed under a named cause. The types make those
-            distinct, so a reader, person or agent, can tell from the value alone how far it can be trusted.
-            Programs that would blur them must not compile, and tests prove they don't.
-        </Point>
-        <Point title="History only grows">
-            Each build is compared with the current one, and rows that changed without an explanation are flagged up
-            to a bound and refused past it. The past holds still unless a revision says why it moved.
-        </Point>
-    </Points>
-</section>
 
-<section aria-labelledby="sources" class="flex flex-col gap-5">
-    <SubHead
-        id="sources"
-        eyebrow="Sources"
-        heading="One crate per source, one adapter per era"
-        lead="Each public source is its own crate, deleted with the source if the source goes away. A source's files change format over the years, so each era of a format gets its own adapter, pinned by what it yields."
-    />
-    <Points>
-        <Point title="Regulatory filings">
-            SEC submissions and their acceptance times, insider trades, fails-to-deliver, company facts, fund series
-            and the full text of 8-K filings, chunked for search.
-        </Point>
-        <Point title="Market structure">
-            FINRA short interest with its own settlement and publication calendar, Reg SHO threshold lists from
-            each exchange, the OTC daily list, and an exchange's symbol directory.
-        </Point>
-        <Point title="Prices and rates">
-            Daily bars and corporate actions, Treasury bill rates and the par yield curve, and the published academic
-            factor files the lake checks itself against.
-        </Point>
-        <Point title="Context">
-            News feeds, public attention measures, clinical trials and drug labels, and policy uncertainty: the
-            conditions research reads beside prices.
-        </Point>
-    </Points>
-</section>
+    <section aria-labelledby="start" class="flex flex-col gap-5">
+        <SubHead
+            id="start"
+            eyebrow="Where it started"
+            heading="A dbt warehouse that looked fine"
+            lead="Landed files went into PostgreSQL as bronze, and 237 SQL models built them into silver and gold tables. Every research result was scored on those tables, and the build ran every night."
+        />
+        <Points>
+            <Point title="What seemed fine">
+                The models ran and the numbers looked plausible. In SQL a column is text or a
+                number; whether a date is when something happened or when it became public, or whether a zero was
+                measured or is a gap, lives only in the author's head.
+            </Point>
+            <Point title="Why that matters here">
+                Research on market data must never use a value before it was public: a backtest that does is fiction.
+                Nothing in the warehouse could check that, so the only defence was care.
+            </Point>
+        </Points>
+    </section>
 
-<DataTable label="Properties of the lake and how each is held">
-    <thead><tr><th>Property</th><th>How it is held</th></tr></thead>
-    <tbody>
-        <tr>
-            <td>Same inputs, same bytes</td>
-            <td
-                >A build's ID is a hash of its inputs and code. <code>lake same</code> rebuilds from nothing and
-                compares byte for byte.</td
-            >
-        </tr>
-        <tr>
-            <td>No look-ahead</td>
-            <td
-                >Every value carries the time it became known. The check builds a table twice from the same landed
-                files: once from everything, once from only what was fetched by a cut T. Any row the first build knew
-                by T that the second lacks or holds differently fails it.</td
-            >
-        </tr>
-        <tr>
-            <td>Agreement with published research</td>
-            <td
-                >The lake rebuilds the published academic factors from raw data. Its first run agreed only 0.68 on
-                size and 0.53 on reversal. That gap exposed real bugs, including company values off by a factor of a
-                thousand and a wrong formation rule. After the fixes, daily correlation is market 0.997, size 0.98,
-                momentum 0.986 and reversal 0.987, on the research sample. The check fails if agreement drops more
-                than 0.01, a margin set before the lake's first run.</td
-            >
-        </tr>
-        <tr>
-            <td>Types do the checking</td>
-            <td
-                >Compile-fail tests prove that wrong uses don't compile. A fence test reads the crate graph and
-                refuses a transform that reaches storage internals, the engine or the archive.</td
-            >
-        </tr>
-        <tr>
-            <td>Every promise read</td>
-            <td>Every field a collector promises is either read by a transform or declared unread, by a test.</td>
-        </tr>
-        <tr>
-            <td>Tests that matter</td>
-            <td
-                >Mutation testing at module boundaries keeps tests that catch real changes and deletes guards for
-                states that can't happen.</td
-            >
-        </tr>
-        <tr>
-            <td>Failures by role</td>
-            <td
-                >Every input is tagged by what it does: decides, informs, or unread. A bad input that a decision
-                reads stops the run. A bad input that only informs is flagged, and the run goes on.</td
-            >
-        </tr>
-    </tbody>
-</DataTable>
+    <section aria-labelledby="wrong" class="flex flex-col gap-5">
+        <SubHead
+            id="wrong"
+            eyebrow="What went wrong"
+            heading="An audit, then attacks, then a benchmark"
+            lead="The reasons arrived in this order, each with its evidence."
+        />
+        <ul class="flex flex-col gap-3">
+            <li class="lesson-grid">
+                <span class="pt-0.5 font-mono text-xs text-accent">Oct 9 to 10</span>
+                <span
+                    >An integrity audit mapped everything from vendor bytes to a decision in eleven areas, and gave each
+                    suspicion to a prover and two skeptics: one reproducing from scratch, one attacking whether the bug
+                    is reachable. 255 findings were verified by all three, and 58 more disputed. Of the first 115
+                    verified, 56 sat in the warehouse's SQL.</span
+                >
+            </li>
+            <li class="lesson-grid">
+                <span class="pt-0.5 font-mono text-xs text-accent">Four classes</span>
+                <span
+                    >The SQL findings fell into four classes, each of which a type could rule out: reading the future,
+                    identity, absence, and units. The first fix plan grouped 148 findings into 94 defects, 33 of them
+                    structural: needing a change to what the data means, not a patch.</span
+                >
+            </li>
+            <li class="lesson-grid">
+                <span class="pt-0.5 font-mono text-xs text-accent">Oct 10</span>
+                <span
+                    >Measured on the raw files: one short-sale data source has 448,347 readings across 851 days where
+                    every value is zero because the source was down, beside real zeros. A table that stores both as 0
+                    cannot tell them apart.</span
+                >
+            </li>
+            <li class="lesson-grid">
+                <span class="pt-0.5 font-mono text-xs text-accent">Oct 19</span>
+                <span
+                    >Attacks on the lake's own tables kept finding the warehouse wrong: dates known before they were
+                    public, measured zeros where nothing was observed, rows counted twice, identity guessed. The
+                    conclusion, in the plan: every result scored on the warehouse is not evidence.</span
+                >
+            </li>
+            <li class="lesson-grid">
+                <span class="pt-0.5 font-mono text-xs text-accent">Oct 26</span>
+                <span
+                    >The benchmark check below found 32 securities carrying market values a thousand times too large,
+                    which made each the biggest company in every sort.</span
+                >
+            </li>
+        </ul>
+        <DataTable label="What the warehouse let through, by class">
+            <thead><tr><th>Class</th><th>What SQL let through</th><th>How the lake rules it out</th></tr></thead>
+            <tbody>
+                <tr>
+                    <td>Reading the future</td>
+                    <td
+                        >Insider trades known from the filing date plus one, ignoring when the filing was actually
+                        accepted; today's industry code and address stamped on every past session.</td
+                    >
+                    <td
+                        >Every value carries the time it became known, and a transform only ever sees a view cut at its
+                        row's decision time. A read of the future does not compile.</td
+                    >
+                </tr>
+                <tr>
+                    <td>Identity</td>
+                    <td
+                        >Identity was the ticker string, so a reused symbol joined two companies; share-class symbols
+                        written with a space stopped joining at all.</td
+                    >
+                    <td>Ticker, security and company are distinct types, converted only with a date.</td>
+                </tr>
+                <tr>
+                    <td>Absence</td>
+                    <td>Outage days stored as real zeros, indistinguishable from a measured zero.</td>
+                    <td>Measured, known-none and not-observed are distinct states, with a coverage flag per source.</td>
+                </tr>
+                <tr>
+                    <td>Units</td>
+                    <td
+                        >Foreign-currency cash and revenue divided by a US-dollar market value; share counts with no
+                        split basis set against prices on another.</td
+                    >
+                    <td>Currency and split basis live in the type, so mixing them is a compile error.</td>
+                </tr>
+            </tbody>
+        </DataTable>
+    </section>
 
-<Note>
-    Scale: about 55 crates and 371,000 lines of Rust. Filing search holds over 30 million chunks of 8-K filings
-    behind a single search door, <code>search(query, as_of, universe)</code>, which returns only what was public on
-    the <code>as_of</code> date. Cutover from the SQL warehouse rests on evidence, not on a date.
-</Note>
+    <section aria-labelledby="decision" class="flex flex-col gap-5">
+        <SubHead
+            id="decision"
+            eyebrow="The decision"
+            heading="Types, not more care"
+            lead="On October 10 the transforms left SQL for typed Rust, tested in memory and mutation-tested. What was weighed:"
+        />
+        <Points>
+            <Point title="Why not better SQL">
+                SQL had no types carrying meaning, no fast tests and no mutation testing, and each of the four
+                defect classes had a type-level design. A dataframe library checks columns only at run time, so it
+                was kept behind one crate that transforms cannot import.
+            </Point>
+            <Point title="Designs, judged">
+                Three designs went to three judges. Every judge showed that none of the three stopped a read of the
+                future at compile time; one wrote a program that reads tomorrow's value and compiles. The chosen design
+                inverts control: a transform never holds a time or a table, and is called once per output row with a
+                view already cut at that row's time. Its prototype compiled with 23 must-not-compile cases.
+            </Point>
+            <Point title="One language end to end">
+                Two implementations of "how we get data" was the smell the audit kept finding, so Rust became the
+                language for ingestion, the lake and the decision logic alike. PostgreSQL keeps the transactional state;
+                analytics live in Parquet and Arrow files.
+            </Point>
+            <Point title="Retiring the warehouse">
+                On October 31 the plan to retire it found research still reading it: 40 of 56 analysis modules. The
+                plan moves them to the lake and has production build the lake every night, switching to a new build
+                only when it rebuilds byte for byte and its checks pass.
+            </Point>
+        </Points>
+    </section>
+
+    <section aria-labelledby="ended" class="flex flex-col gap-5">
+        <SubHead
+            id="ended"
+            eyebrow="Where it ended up"
+            heading="Every inconsistency counted and explained"
+            lead="The lake is judged against the source files, never against the SQL it replaced. A difference from the old SQL is a question to answer with the files that show it, and what the files cannot settle is graded, not guessed."
+        />
+        <Points>
+            <Point title="Three grades on every value">
+                A value is measured (sighted in the files), claimed (inferred under a stated rule) or not observed,
+                with a named cause. A reader, person or agent, can tell from the value alone how far to trust it.
+            </Point>
+            <Point title="A known-errors ledger">
+                Each area's open gaps are kept with their reach on real data. Industry sectors come from today's list,
+                so of 25.9 million sector cells 55.6% are claims and 44.4% not observed, and none is passed off as
+                measured. Of 124,660 delisting windows, 87,904 are not observed.
+            </Point>
+            <Point title="Gaps that close, visibly">
+                For the 2,658,988 bars of 3,099 symbols with a split after them, successive fixes moved measured from
+                74.9% to 78.0% and not observed from 10.9% to 6.6%, each move explained by its ruling.
+            </Point>
+            <Point title="Stable enough to build on">
+                By October 19 every look-ahead check passed on real data, and no source family's latest attack found
+                a clear defect in existing code.
+            </Point>
+        </Points>
+    </section>
+
+    <section aria-labelledby="proof" class="flex flex-col gap-5">
+        <SubHead
+            id="proof"
+            eyebrow="The proof"
+            heading="Rebuilding a landmark benchmark from scratch"
+            lead="Kenneth French's data library publishes the daily factor returns that most academic finance is measured against, built from CRSP and Compustat. The lake rebuilds them from its own tables and sets them beside his. In the owner's words, it is 'a thing to observe and explain, not a fact, but realistically a great sanity check'."
+        />
+        <DataTable label="The lake's factors against French's, pinned run of 2026-10-26">
+            <thead><tr><th>Factor</th><th>Daily correlation</th><th>Monthly correlation</th><th>Tracking error</th></tr></thead>
+            <tbody>
+                <tr><td>Market</td><td class="num">0.9970</td><td class="num">0.9963</td><td class="num">1.50 %/yr</td></tr>
+                <tr><td>Market less the bill rate</td><td class="num">0.9970</td><td class="num">0.9965</td><td class="num">1.49 %/yr</td></tr>
+                <tr><td>Size (small less big)</td><td class="num">0.9795</td><td class="num">0.9817</td><td class="num">2.71 %/yr</td></tr>
+                <tr><td>Momentum</td><td class="num">0.9861</td><td class="num">0.9864</td><td class="num">3.14 %/yr</td></tr>
+                <tr><td>Short-term reversal</td><td class="num">0.9873</td><td class="num">0.9774</td><td class="num">2.68 %/yr</td></tr>
+            </tbody>
+        </DataTable>
+        <Points>
+            <Point title="How to read it">
+                A correlation of 0.997 means the two series' daily moves line up almost exactly; 1 would be lockstep.
+                Tracking error is how far apart they wander in a year.
+            </Point>
+            <Point title="It found real bugs">
+                Before the share-count fix, the size factor's daily correlation was 0.737. The cause was 32 securities
+                with market values a thousand times too large, each the biggest company in every sort. Fixing it lifted
+                size to 0.9795 and the market to 0.9970, from 0.9869.
+            </Point>
+            <Point title="What is not built">
+                Value, profitability and investment factors sort on book equity, which the lake does not build yet, so
+                they are not compared.
+            </Point>
+            <Point title="Held, not tuned">
+                The run is pinned as a baseline, and the check exits with an error when a pinned correlation falls
+                more than 0.01 below its pin, a margin set before any number existed. A held-out period from October
+                2025 reports correlation only, never a return level, so nothing is tuned toward it. Wiring the check
+                into every core merge is the open step.
+            </Point>
+        </Points>
+    </section>
+
+    <DataTable label="Supporting properties and how each is held">
+        <thead><tr><th>Property</th><th>How it is held</th></tr></thead>
+        <tbody>
+            <tr>
+                <td>Same inputs, same bytes</td>
+                <td>A build's ID is a hash of its inputs and code; <code>lake same</code> rebuilds from nothing and compares byte for byte.</td>
+            </tr>
+            <tr>
+                <td>No look-ahead</td>
+                <td
+                    >The table is built twice from the same landed files: from everything, and from only what was
+                    fetched by a cut T. A row the first knew by T that the second lacks or holds differently fails.</td
+                >
+            </tr>
+            <tr>
+                <td>History only grows</td>
+                <td>Each build is compared with the current one; unexplained changed rows are flagged to a bound and refused past it.</td>
+            </tr>
+            <tr>
+                <td>Wrong uses don't compile</td>
+                <td>Compile-fail tests, and a fence test that refuses a transform reaching storage internals.</td>
+            </tr>
+            <tr>
+                <td>Tests that matter</td>
+                <td>Mutation testing at module boundaries keeps tests that catch real changes and deletes guards for impossible states.</td>
+            </tr>
+        </tbody>
+    </DataTable>
+
+    <Note>
+        Sources: the integrity audit of 2026-10-09 and 10, the typed-lake design of 2026-10-10, the lake's known-errors
+        ledger, the factor check of 2026-10-26, and the plans that decided the move and the retirement.
+    </Note>
+</Technical>

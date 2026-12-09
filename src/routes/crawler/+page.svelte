@@ -1,15 +1,43 @@
 <script lang="ts">
     import { sectionAt } from "$lib/sections.ts";
     import SectionHead from "$lib/SectionHead.svelte";
+    import Summary from "$lib/Summary.svelte";
+    import KeyFacts from "$lib/KeyFacts.svelte";
+    import Technical from "$lib/Technical.svelte";
     import SubHead from "$lib/SubHead.svelte";
     import Diagram from "$lib/Diagram.svelte";
     import Points from "$lib/Points.svelte";
     import Point from "$lib/Point.svelte";
     import DataTable from "$lib/DataTable.svelte";
     import Note from "$lib/Note.svelte";
+
+    const facts = [
+        { value: "0", label: "values the model writes into the data" },
+        { value: "2", label: "roles: a model judges, code extracts" },
+        { value: "9,600", label: "lines of TypeScript" },
+        { value: "1", label: "typed bridge between code and the browser" },
+    ];
 </script>
 
 <SectionHead section={sectionAt("/crawler")} />
+
+<Summary>
+    <p>
+        Most web crawlers break constantly, because every site loads differently and each quirk gets its own hand-written rule: wait this long here, skip that banner there. The rules pile up, and the next site needs more.
+    </p>
+    <p>
+        I split the job the way a person would. A small, fast AI model takes the quick judgment of what a page is showing: the content, a list of results, a preview, an error, or something still loading. Ordinary code then does the careful part, pulling the facts out of a page the model has called ready. The model never writes a value into the data, so its mistakes can cost a page, never corrupt the results.
+    </p>
+    <p>
+        Where the model's time or cost matters, the crawler remembers the route through a site and replays it without asking; when a site changes and that shortcut stops working, the model takes over again and the crawl carries on.
+    </p>
+</Summary>
+
+<KeyFacts {facts} />
+
+<Technical
+    lead="How the model and the code split the work, how fast paths and memory cut the model's cost, and the browser bridge underneath."
+>
 
 <Diagram
     name="crawler"
@@ -118,3 +146,4 @@
     Scale: about 9,600 lines of TypeScript on Deno across the crawler and the browser bridge. The decision model is a
     hosted model the crawler calls; the crawler, its states, memory and bridge are mine.
 </Note>
+</Technical>
