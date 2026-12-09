@@ -41,10 +41,10 @@ export const sections = [
     {
         route: "/rustvale",
         label: "Rustvale",
-        eyebrow: "Systems and performance",
-        heading: "Rustvale: a deterministic multiplayer voxel game",
-        lead: "A co-op voxel game where multiplayer only works if every machine computes exactly the same world. Everything about its code is shaped by that requirement.",
-        summary: "A co-op voxel game where every machine must compute the same world.",
+        eyebrow: "Game development in Rust",
+        heading: "Rustvale: a multiplayer co-op voxel game",
+        lead: "A multiplayer co-op voxel survival, farming and automation game, in procedurally generated worlds you can dig through.",
+        summary: "A multiplayer co-op voxel survival, farming and automation game, in procedurally generated worlds you can dig through.",
     },
     {
         route: "/vehicle",

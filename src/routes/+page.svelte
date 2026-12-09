@@ -24,8 +24,8 @@
     <p class="max-w-prose text-lg text-muted">
         These systems are where years of building with AI have led: from code completion in Copilot, to the
         integrations I build at work, to the agent system that now builds with me. Each one is
-        built by a team of AI coding agents working in parallel, and each is aimed at a specific problem: a multiplayer game that must compute the same world on every
-        machine, a data lake that had to stop silent errors in ten years of market data, a tablet app that
+        built by a team of AI coding agents working in parallel, and each is aimed at a specific problem: a multiplayer co-op voxel survival, farming and automation game, in
+        procedurally generated worlds you can dig through, a data lake that had to stop silent errors in ten years of market data, a tablet app that
         reads a car's diagnostics live and keeps every drive's history, a web crawler that does not need a new rule for every site, and an experimental platform on Microsoft Power Platform that tested how far it can be built on and automated.
     </p>
     <p class="max-w-prose text-muted">
