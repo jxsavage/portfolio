@@ -170,3 +170,17 @@
         font-weight: 500;
     }
 }
+
+/* Code samples wrap rather than scroll, so no page scrolls sideways at phone width. */
+@utility code-block {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    padding: 0.875rem 1rem;
+    border: 1px solid var(--color-rule);
+    border-radius: 0.375rem;
+    background: var(--color-panel);
+    color: var(--color-ink);
+}

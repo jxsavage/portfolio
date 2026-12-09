@@ -65,7 +65,7 @@
     <footer class="mx-auto w-full max-w-page border-t border-rule pt-4 pb-8 text-sm text-muted">
         <p>
             {#if site.author}<span>{site.author}.</span>{/if}
-            Code is in private repositories. A walkthrough is available on request.
+            Code is in private repositories.
         </p>
     </footer>
 </div>

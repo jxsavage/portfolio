@@ -35,7 +35,7 @@ export const sections = [
         label: "Markets",
         eyebrow: "Data engineering",
         heading: "Markets: from a SQL warehouse to a typed data lake",
-        lead: "A SQL warehouse let hundreds of silent data errors through. Its replacement, a typed Rust data lake, makes them impossible to write down, and proves it against a published academic benchmark.",
+        lead: "In SQL a 0, a NULL and an empty result can each mean something different, and only logic buried in each query tells them apart. A typed Rust data lake puts that meaning in the types, where the compiler enforces it.",
         summary: "Why ten years of market data moved from a SQL warehouse to a typed Rust lake.",
     },
     {
