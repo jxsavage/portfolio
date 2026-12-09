@@ -229,6 +229,54 @@ export const diagrams: readonly Diagram[] = [
         ],
     },
     {
+        name: "platform",
+        alt: "Agents and the command line reach the platform only through the gate, which decides and records every act; the tool box holds the credentials and runs about 140 declared tools against Dataverse and Microsoft 365. Dataverse with the Sales and Customer Service modules sits at the centre. Around it: PCF controls in the native form, an embedded dashboard, an owned portal and a mobile shell over it, a Teams tab with meetings and SharePoint files through scoped Graph identities, and a retrieval lab over support cases.",
+        direction: "DOWN",
+        nodes: [
+            { id: "cli", title: "Command line and agents", sub: "no credentials", kind: "plain" },
+            { id: "gate", title: "Gate", sub: "decides and records\nevery act", kind: "good" },
+            { id: "toolbox", title: "Tool box", sub: "~140 declared tools;\nholds the credentials" },
+            {
+                id: "crm",
+                title: "Dataverse and CRM modules",
+                children: [
+                    { id: "sales", title: "Sales", sub: "leads, opportunities", kind: "plain" },
+                    { id: "dv", title: "Dataverse", sub: "tables, roles, plug-ins" },
+                    { id: "cs", title: "Customer Service", sub: "cases (incidents)", kind: "plain" },
+                ],
+            },
+            {
+                id: "ui",
+                title: "Custom surfaces",
+                children: [
+                    { id: "pcf", title: "PCF controls", sub: "in the native form", kind: "plain" },
+                    { id: "portal", title: "Owned portal", sub: "outside the shell", kind: "plain" },
+                    { id: "mobile", title: "Mobile shell", sub: "Android, capture", kind: "plain" },
+                ],
+            },
+            {
+                id: "m365",
+                title: "Microsoft 365",
+                children: [
+                    { id: "teams", title: "Teams tab", sub: "activity, health,\nmeetings, transcripts", kind: "plain" },
+                    { id: "sp", title: "SharePoint", sub: "channel files", kind: "plain" },
+                ],
+            },
+            { id: "lab", title: "Retrieval lab", sub: "case to resolution,\nlocal models", kind: "model" },
+        ],
+        links: [
+            { from: "cli", to: "gate" },
+            { from: "gate", to: "toolbox", label: "approved step" },
+            { from: "toolbox", to: "dv", label: "five gates per change" },
+            { from: "toolbox", to: "teams", label: "scoped identities" },
+            { from: "dv", to: "pcf", dashed: true },
+            { from: "dv", to: "portal", dashed: true, label: "owned API, default-deny" },
+            { from: "portal", to: "mobile", dashed: true },
+            { from: "mobile", to: "sp", dashed: true, label: "screenshots" },
+            { from: "cs", to: "lab", dashed: true, label: "cases + embeddings" },
+        ],
+    },
+    {
         name: "crawler",
         alt: "The browser opens a page; a fast model judges whether it is ready, loading, empty or unexpected; code extracts facts only from a ready page. A route memory replays known paths without the model, and when that code stops matching, the model takes the page back.",
         direction: "DOWN",

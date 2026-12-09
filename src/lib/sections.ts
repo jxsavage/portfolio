@@ -1,5 +1,5 @@
 export type Section = {
-    readonly route: "/agents" | "/security" | "/markets" | "/rustvale" | "/vehicle" | "/crawler";
+    readonly route: "/agents" | "/security" | "/markets" | "/rustvale" | "/vehicle" | "/crawler" | "/platform";
     readonly label: string;
     readonly eyebrow: string;
     readonly heading: string;
@@ -53,6 +53,14 @@ export const sections = [
         heading: "A diagnostics app for your own car",
         lead: "A car's engine computer knows far more than its warning light shows. This tablet app reads it live as you drive, keeps every reading, and explains what it means.",
         summary: "A tablet app that reads a car's diagnostics live and keeps the history.",
+    },
+    {
+        route: "/platform",
+        label: "Power Platform",
+        eyebrow: "Enterprise platform, experimental",
+        heading: "An experimental platform on Microsoft Power Platform",
+        lead: "A campaign to see what is possible on Power Platform, for building and for automation: connecting Dataverse and its CRM modules to Teams, SharePoint and a mobile app, standardizing how changes reach an environment, and running experiments on top.",
+        summary: "What it takes to build and automate on Power Platform, tried end to end.",
     },
     {
         route: "/crawler",
