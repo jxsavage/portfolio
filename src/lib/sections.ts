@@ -26,9 +26,9 @@ export const sections = [
         route: "/security",
         label: "Security and platform",
         eyebrow: "Security and platform",
-        heading: "Short-lived access, held by a broker",
-        lead: "Agents run commands for hours unwatched, so they must hold nothing worth stealing. A credential broker holds the keys and hands out short-lived, narrowly scoped tokens.",
-        summary: "Agents hold no secrets; a broker hands out hour-long tokens.",
+        heading: "Security: a broker, and the layers around it",
+        lead: "Agents run commands for hours unwatched, so they hold nothing worth stealing: a credential broker hands out short-lived tokens. Around it, three tiers of trust, a hardware key for anything critical, and every service on its own isolated segment.",
+        summary: "Agents hold no secrets; layers and a hardware key guard everything critical.",
     },
     {
         route: "/markets",
