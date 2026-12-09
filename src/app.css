@@ -100,6 +100,16 @@
     gap: 1.25rem 1.75rem;
 }
 
+/* Each point spans two rows of its grid (title, then body) on the grid's own row lines, so every title in a row
+   takes the height of the tallest one and the bodies all start on one line. */
+@utility point {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 0.375rem;
+    align-content: start;
+}
+
 @utility lesson-grid {
     display: grid;
     grid-template-columns: 7.5rem 1fr;
