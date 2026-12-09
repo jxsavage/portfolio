@@ -48,11 +48,11 @@ export const sections = [
     },
     {
         route: "/vehicle",
-        label: "Vehicle rig",
-        eyebrow: "Embedded and hardware",
-        heading: "A read-only car diagnostics rig",
-        lead: "Diagnostic tools can erase a car's evidence or send it commands. This rig reads a car's diagnostics and, at every layer from app to circuit board, cannot write to it.",
-        summary: "App, service, firmware and board that read a car and can never write to it.",
+        label: "Car diagnostics",
+        eyebrow: "Mobile, embedded and hardware",
+        heading: "A diagnostics app for your own car",
+        lead: "A car's engine computer knows far more than its warning light shows. This tablet app reads it live as you drive, keeps every reading, and explains what it means.",
+        summary: "A tablet app that reads a car's diagnostics live and keeps the history.",
     },
     {
         route: "/crawler",

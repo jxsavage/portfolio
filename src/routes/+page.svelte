@@ -23,10 +23,10 @@
     <h1 class="text-hero font-bold tracking-tight">{overview.heading}</h1>
     <p class="max-w-prose text-lg text-muted">
         These systems are where years of building with AI have led: from code completion in Copilot, to the
-        integrations I build at work, to Savimetrics and the agent system that now builds with me. Each one is
+        integrations I build at work, to the agent system that now builds with me. Each one is
         built by a team of AI coding agents working in parallel, and each is aimed at a specific problem: a multiplayer game that must compute the same world on every
-        machine, a data lake that had to stop silent errors in ten years of market data, a car diagnostics rig that can
-        never write to the car, and a web crawler that does not need a new rule for every site.
+        machine, a data lake that had to stop silent errors in ten years of market data, a tablet app that
+        reads a car's diagnostics live and keeps every drive's history, and a web crawler that does not need a new rule for every site.
     </p>
     <p class="max-w-prose text-muted">
         Underneath them is the system the agents work in: lanes in parallel across two machines, a merge door that
