@@ -105,27 +105,64 @@ export const diagrams: readonly Diagram[] = [
     },
     {
         name: "broker",
-        alt: "An agent with no secrets asks the broker over pinned TLS. The broker holds the GitHub App key, mints a one-hour scoped token and returns it; the agent uses it against GitHub. Locked operations open only after the owner's hardware-key unlock, for a capped window.",
+        alt: "An agent with no secrets asks the broker over pinned TLS; the broker holds the GitHub App key, mints a one-hour token scoped to code, pull requests and issues, and returns it. Privileged GitHub work goes a different way: the admin session unseals an admin token from a vault sealed to the owner's hardware keys, after a PIN and a touch.",
         direction: "DOWN",
         nodes: [
             { id: "agent", title: "Agent", sub: "dev container,\nholds no secrets", kind: "plain" },
-            { id: "owner", title: "Owner", sub: "hardware key", kind: "model" },
+            { id: "owner", title: "Owner", sub: "PIN and a key touch", kind: "model" },
             {
                 id: "broker",
                 title: "Broker (one static binary)",
                 children: [
-                    { id: "always", title: "Always-on tier", sub: "code, PRs, issues", kind: "good" },
-                    { id: "locked", title: "Locked tier", sub: "settings, workflows,\nsecrets, access", kind: "warn" },
+                    { id: "always", title: "Always-on scope", sub: "code, PRs, issues", kind: "good" },
                     { id: "key", title: "GitHub App key", sub: "never leaves the broker", kind: "plain" },
                 ],
             },
-            { id: "gh", title: "GitHub", sub: "API and git", kind: "plain" },
+            { id: "admin", title: "Admin session", sub: "token in a vault sealed\nto the hardware keys", kind: "warn" },
+            { id: "gh", title: "GitHub", sub: "org and personal account", kind: "plain" },
         ],
         links: [
             { from: "agent", to: "always", label: "TLS 1.3, pinned CA" },
-            { from: "key", to: "gh", label: "mint scoped token" },
             { from: "always", to: "agent", dashed: true, label: "1-hour token" },
-            { from: "owner", to: "locked", label: "unlock, capped at 8 h" },
+            { from: "key", to: "gh", label: "mint scoped token" },
+            { from: "owner", to: "admin", label: "unseal" },
+            { from: "admin", to: "gh", label: "settings, rulesets,\nworkflows, secrets" },
+        ],
+    },
+    {
+        name: "layers",
+        alt: "The internet reaches a firewall running on a small hypervisor. Behind it, each service runs in its own container on an isolated segment (the credential broker, a message bus, an egress proxy, a device drop and a vulnerability scanner), and IoT devices sit on their own isolated network. The workstation holds three tiers of trust: agents in containers, the desktop user, and a separate admin account that alone administers the infrastructure, gated by a hardware-key touch. A build server runs builds and tests.",
+        direction: "DOWN",
+        nodes: [
+            { id: "hw", title: "Hardware key", sub: "a touch before any\ncritical change", kind: "model" },
+            {
+                id: "ws",
+                title: "Workstation: three tiers",
+                children: [
+                    { id: "adm", title: "Admin account", sub: "alone administers\nthe infrastructure", kind: "good" },
+                    { id: "desk", title: "Desktop user", sub: "startup files immutable" },
+                    { id: "agents", title: "Agents", sub: "containers, no secrets" },
+                ],
+            },
+            { id: "net", title: "Internet", sub: "two connections", kind: "plain" },
+            {
+                id: "edge",
+                title: "Hypervisor and firewall",
+                children: [
+                    { id: "fw", title: "Firewall", sub: "only the flows\neach service needs", kind: "warn" },
+                    { id: "svc", title: "Service containers", sub: "one per segment: broker,\nbus, proxy, drop, scanner", kind: "plain" },
+                    { id: "iot", title: "IoT network", sub: "isolated", kind: "plain" },
+                ],
+            },
+            { id: "build", title: "Build server", sub: "builds and tests", kind: "plain" },
+        ],
+        links: [
+            { from: "hw", to: "adm", label: "touch" },
+            { from: "adm", to: "fw", dashed: true, label: "manages" },
+            { from: "net", to: "fw" },
+            { from: "fw", to: "svc" },
+            { from: "agents", to: "fw", label: "tokens, requests" },
+            { from: "agents", to: "build", label: "SSH" },
         ],
     },
     {
