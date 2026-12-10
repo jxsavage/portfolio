@@ -9,12 +9,13 @@
     import Points from "$lib/Points.svelte";
     import Point from "$lib/Point.svelte";
     import DataTable from "$lib/DataTable.svelte";
+    import Note from "$lib/Note.svelte";
 
     const facts = [
-        { value: "118", label: "C# projects in the platform's solution" },
-        { value: "~235,000", label: "lines of C# across the platform and its labs" },
-        { value: "~140", label: "declared tools, each act recorded" },
-        { value: "777", label: "labeled support cases in the retrieval experiments" },
+        { value: "73", label: "tools whose success has been proven downstream; 44 more are still to test" },
+        { value: "143", label: "declared tools, each recording whether Microsoft documents what it relies on" },
+        { value: "39.8% → 62.7%", label: "first-hit accuracy on held-out support cases, with the gain confirmed by a random control" },
+        { value: "5", label: "identity tiers, none able to do everything" },
     ];
 </script>
 
@@ -22,27 +23,27 @@
 
 <Summary>
     <p>
-        Microsoft Power Platform runs a large share of business software: Dataverse holds the data, and modules like
-        Sales and Customer Service sit on top. My day job is building on it. This was a separate, experimental
-        campaign to see what is possible on the platform when you push it, for building and for automation alike.
+        Microsoft Power Platform runs a large share of business software: Dataverse, the platform's database, holds
+        the data, and modules like Sales and Customer Service sit on top. My day job is building on it. This was a
+        separate experiment in how far it can be pushed, for building and for automation alike.
     </p>
     <p>
-        It covered how far the platform can be customized: controls inside its own forms, a dashboard inside its
+        The most useful finding was about trust. Some of the platform's admin calls report success, may even read
+        back correctly, and still never take effect. So every change goes through a gate that records it, and every
+        tool records whether its success has been proven where the change is actually used.
+    </p>
+    <p>
+        Around that, it covered how far the platform can be customized: controls inside its own forms, a dashboard inside its
         shell, a portal of my own outside it, and a mobile app over that portal. It connected Dataverse to Teams and
-        SharePoint, so delivery work shows up where people already are. It tried a standard, gated way for changes to
-        reach an environment, where every change is checked before and after it lands and recorded. And it ran AI
-        experiments on the CRM data, such as finding the right past resolution for a new support case.
-    </p>
-    <p>
-        The findings matter as much as the code: what the platform supports, where it refuses, and what each approach
-        took. All of it ran against trial and developer environments, not production.
+        SharePoint, so delivery work shows up where people already are. And it ran AI experiments on the CRM data, such as finding the right past resolution
+        for a new support case. All of it ran against trial and developer environments, not production.
     </p>
 </Summary>
 
 <KeyFacts {facts} />
 
 <Technical
-    lead="What was tried, what worked, and what it took: the gated build and provisioning loop, least privilege, the customization surfaces, Teams and SharePoint, mobile, and the AI experiments."
+    lead="The gate and how it treats a success it has not proven, least privilege, the customization surfaces, Teams and SharePoint, mobile, and the AI experiments."
 >
     <Diagram
         name="platform"
@@ -54,21 +55,33 @@
             id="gate"
             eyebrow="Building"
             heading="A standard, gated way for changes to land"
-            lead="Dataverse has no what-if, no diff and no rollback, and no vendor tool spans Dataverse and Azure. So the question was whether a change could be made as safe as an infrastructure deployment."
+            lead="Dataverse has no preview, no diff and no undo for a change, and no vendor tool spans Dataverse and Azure. So the question was whether a change could be made as safe as an infrastructure deployment."
         />
         <Points>
             <Point title="Every act through a gate">
                 Agents and the command line hold no credentials. A run asks the gate, which decides and records every
-                call; a separate tool box holds the credentials and executes it, and cannot write history. The run is a
+                call; a separate process holds the credentials and runs the call, and cannot edit the record of what
+                ran. The run is a
                 durable workflow, so a step that fails or waits for approval resumes where it stopped.
             </Point>
-            <Point title="Five gates per change">
-                Every change to an environment passes five checks: well-formed, schema-valid, referentially valid
-                against the live metadata, rule-valid, then accepted by the platform and read back. The pattern is
-                snapshot, plan, validate, apply, verify, and roll back on failure.
+            <Point title="Some calls report success and do nothing">
+                A minority of admin calls return success, may even read back correctly, and the change never reaches
+                what uses it. Which calls do that is a judgment no test can hold, so it is recorded as data: every
+                tool carries a reliability state, and proof means the consumer shows the change, not an HTTP 204. A
+                tool whose success may not be real must declare a verification step, or the catalog refuses to load.
+                Today 73 tools are proven, 44 still need testing and 18 are unrated.
+            </Point>
+            <Point title="Documented, or dated">
+                Each tool also states whether Microsoft documents the behaviour it relies on. 72 cite documentation;
+                30 rely on behaviour nobody documents, each with the date it was searched and what was observed.
+            </Point>
+            <Point title="Five checks by design">
+                The design rule is that every change passes five checks before it is accepted: shape, schema,
+                references to what really exists, business rules, then the platform's own acceptance and a read-back.
+                The pattern is snapshot, plan, validate, apply, verify, and roll back on failure.
             </Point>
             <Point title="One command line">
-                About 140 tools are declared once, as data, and become both what the gate accepts and the verbs of
+                The 143 tools are declared once, as data, and become both what the gate accepts and the verbs of
                 one command line, so a command cannot exist for an act the gate would refuse.
             </Point>
             <Point title="Provisioning as code">
@@ -78,12 +91,12 @@
             </Point>
             <Point title="Build around the module">
                 A finding that became a rule: work inside Sales or Customer Service extends their tables and processes
-                and never rebuilds them, because the client already licenses them and Microsoft maintains them.
+                and never rebuilds them, because whoever runs it already licenses those modules and Microsoft
+                maintains them.
             </Point>
             <Point title="What it took">
-                The gate, its ledger, the workflow engine and the tool box are their own root of the codebase, with
-                tests per project and a separate set for the workflow engine. Getting a Customer Service environment
-                at all took a trial: the case table cannot exist without the module's licence.
+                Getting a Customer Service environment at all took a trial: the case table cannot exist without the
+                module's licence.
             </Point>
         </Points>
     </section>
@@ -93,7 +106,7 @@
             id="privilege"
             eyebrow="Least privilege"
             heading="No identity that can do everything"
-            lead="The platform makes it easy to run everything as one all-powerful app user. The campaign tested how far that could be split."
+            lead="The platform makes it easy to run everything as one all-powerful app user. The experiment tested how far that could be split."
         />
         <DataTable label="Dataverse identity tiers">
             <thead><tr><th>Tier</th><th>What it does</th><th>Who enforces the scope</th></tr></thead>
@@ -142,7 +155,7 @@
                 <tr>
                     <td>Embedded dashboard</td>
                     <td>Owned UI inside the platform's shell, beside native components</td>
-                    <td>A web resource and a driver that renders it in the shell for checking</td>
+                    <td>Runs inside the platform's own page; a browser driver renders it there so it can be checked automatically</td>
                 </tr>
                 <tr>
                     <td>Owned portal</td>
@@ -158,9 +171,9 @@
         </DataTable>
         <Points>
             <Point title="Surface what the server enforces">
-                Plug-ins, calculated columns, security and concurrency run in Dataverse, so the surfaces call it and
-                show the result. Client behaviour, such as field validation and save order, is emulated with the same
-                contract and faster.
+                Rules the platform enforces (plug-ins, calculated columns, security and concurrency) are always left
+                to the platform, and the surfaces show its result. Only form behaviour, such as field validation and
+                save order, is copied, so screens respond faster.
             </Point>
         </Points>
     </section>
@@ -213,9 +226,20 @@
                 68.9% of the time.
             </Point>
             <Point title="An honest negative">
-                Filtering candidates by model-extracted facets looked like a large gain, until an independent rebuild
+                As a hard filter, the same kind of signal hurt. Filtering candidates by model-extracted facets looked like a large gain, until an independent rebuild
                 ran a control: a random filter of the same pool size beat the facet filters at the first result. The
                 gain was the smaller pool, not the facets.
+            </Point>
+            <Point title="A result that survived its control">
+                Boosting candidates that mention the same app as the new case took first-hit accuracy from 39.8% to
+                62.7% on held-out cases. The same boost on random candidates dropped it to 11.6%, so the gain is the
+                signal, not the ranking. Tuning on the evaluation set had inflated the first figure by 3.3 points, close
+                to the 3.7 an adversarial review predicted, so it was restated on held-out data.
+            </Point>
+            <Point title="Its limit">
+                That 62.7% is for a pool of about 640 cases, and accuracy falls about 5.8 points each time the pool
+                doubles. A real support history is several doublings larger, so the number would not survive there
+                as it stands.
             </Point>
             <Point title="What it changed">
                 Ranking past cases is only one of three jobs: diagnosing a cause, finding precedent, and writing the
@@ -224,5 +248,7 @@
             </Point>
         </Points>
     </section>
-
+    <Note>
+        Scale: about 207,000 lines of C# across the platform, its labs and their tooling.
+    </Note>
 </Technical>
