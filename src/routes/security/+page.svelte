@@ -8,12 +8,13 @@
     import Diagram from "$lib/Diagram.svelte";
     import Points from "$lib/Points.svelte";
     import Point from "$lib/Point.svelte";
+    import DataTable from "$lib/DataTable.svelte";
 
     const facts = [
         { value: "0", label: "long-lived secrets in the agents' containers" },
-        { value: "1 hour", label: "lifetime of a token an agent receives" },
-        { value: "1 touch", label: "of a hardware key before any critical change" },
-        { value: "2", label: "hardware keys registered for every key operation" },
+        { value: "1 hour", label: "the most a GitHub token from the broker is worth; the key behind it never leaves" },
+        { value: "Never", label: "is a relayed approval enough: a critical change needs a fresh hardware-key touch" },
+        { value: "403", label: "what GitHub answers when the broker's token tries to read the branch rules it works under" },
     ];
 </script>
 
@@ -21,141 +22,147 @@
 
 <Summary>
     <p>
-        AI agents run shell commands for hours with nobody watching. If they held real credentials, one confused
-        agent, or anything that reached its session, could take them or widen its own access. So the setup assumes
-        any agent can make a mistake, and makes sure a mistake stays small.
+        AI agents run shell commands for hours with nobody watching. A prompt can ask an agent to be careful, but
+        text in a session can be wrong, and it can be written by something other than me. So the safety lives in
+        the architecture. The setup assumes any agent can make a mistake, and makes sure a mistake stays small.
     </p>
     <p>
-        The sharpest edge is a small credential broker, a single Rust program. Agents hold no secrets: they ask the
-        broker for a named operation, such as access to one repository, and get back a token that expires within an
-        hour, while the key behind it never leaves the broker.
+        The core is a small credential broker, a single Rust program. An agent asks it for a named operation, such
+        as access to one repository, and gets back a token that expires within an hour. The key behind the token
+        never leaves the broker, and there is no call that hands out a secret.
     </p>
     <p>
-        Around it are layers. The workstation keeps three tiers of trust apart: the agents, my own desktop account,
-        and a separate admin account that alone can administer the infrastructure. Anything critical needs a fresh touch
-        on a hardware security key. A firewall and hypervisor put every service on its own isolated network
-        segment, and changes to containers, networking or credentials get a security review before they merge.
+        Around it are tiers of trust: the agents, my own desktop account, and a separate admin account that alone
+        administers the infrastructure. A message can ask for something, but it can never grant authority. Anything
+        critical needs a fresh touch on a hardware key. Every change that crosses a trust boundary waits for a
+        security review, and the reviews are judged by what they refused.
     </p>
 </Summary>
 
 <KeyFacts {facts} />
 
 <Technical
-    lead="The broker and how privileged work is done today, then the layers around it: the workstation's tiers, the hardware key, the network, the message bus, the review lane, and configuration as code."
+    lead="The approach, then the three decisions that carry it: a broker per operation, tiers where a message carries no authority, and a review gate on every trust boundary. Then the configuration and supply chain underneath."
 >
     <Diagram
         name="broker"
-        caption="Agents get short-lived, narrowly scoped tokens from the broker. Privileged GitHub work goes through the admin session, behind the owner's hardware keys."
+        caption="Agents get one-hour tokens scoped to day-to-day work. Admin work on GitHub stays manual, behind the owner's own login, until the broker's locked tier is built."
     />
 
-    <section aria-labelledby="threat" class="flex flex-col gap-5">
+    <section aria-labelledby="architecture" class="flex flex-col gap-5">
         <SubHead
-            id="threat"
-            eyebrow="The broker"
-            heading="An unattended session leaves nothing easy to take"
-            lead="The goal is not to stop a targeted attacker; it is that a confused agent, or anything that reaches its session, finds no long-lived secret to take and no way to widen its own access."
+            id="architecture"
+            eyebrow="The approach"
+            heading="Safe agents are an architecture problem"
+            lead="The threat model is stated plainly: a confused agent, or anything that reaches its session, should find nothing easy to take and no way to widen its own access. It is not a defence against a targeted attacker. Every control below is a boundary that holds whatever the agent was told."
         />
         <Points>
-            <Point title="Callers can't be told apart">
-                The dev container's user and the host's user share one numeric ID, so the broker cannot trust who is
-                asking. It protects each operation by what that operation can do, not by which process sent the
-                request.
+            <Point title="Rejected: rules in the prompt">
+                An instruction not to touch credentials holds only while the agent follows it, and a page or a
+                message the agent reads can carry instructions of its own. A boundary holds either way, so the
+                instructions are the last line, never the first.
             </Point>
-            <Point title="No read-a-secret operation">
-                The broker has no general "give me the secret" call; if it did, the power of the password vault would
-                simply move to its socket. Agents ask for a named operation and get the result, never the key behind
-                it.
+            <Point title="Containment">
+                Agents run in a dev container and in separate toolbox containers for heavy toolchains, which they
+                reach over SSH, each with its own key and no port forwarding.
             </Point>
-            <Point title="Short lifetimes only">
-                A long window of access is a series of short tokens, never one long-lived token. GitHub tokens live
-                for an hour, scoped to code, pull requests and issues.
+            <Point title="Least privilege">
+                The broker's GitHub App is kept off the bypass list of the broker's own repository rules, so a
+                protected branch limits it like anyone else. Its token cannot even read branch protection or the
+                organisation's rules: GitHub answers 403.
             </Point>
-            <Point title="One static binary">
-                The broker is a single statically linked Rust binary in an otherwise empty container, reached over TLS
-                1.3 with a private certificate authority as the client's only root. Nothing an agent can write changes
-                what the running broker does: installing it is a separate step that needs a hardware-key touch, and no
-                agent can deploy it.
+            <Point title="Untrusted input">
+                Messages between agents and the admin are framed as untrusted requests, with everything outside
+                printable ASCII escaped, so a message cannot pass as instructions or smuggle control characters into a
+                session.
             </Point>
-            <Point title="Privileged work, today">
-                Repository settings, rulesets, workflow files and secrets use an admin token kept in a small vault
-                sealed to the hardware keys. Reaching it takes my PIN and a touch to log in, then another touch to
-                unseal it, and only the admin session uses it, only when I ask.
-            </Point>
-            <Point title="Branch protection binds agents too">
-                The broker's GitHub App is kept off every bypass list, so protected branches limit it like anyone
-                else, and merges go through each repo's door script.
+            <Point title="An audit trail">
+                An agent that clicks or types in a signed-in browser tab writes an audit line for every action,
+                naming the page, the element and the caller. The typed text is never logged, and a test pins that.
             </Point>
         </Points>
     </section>
 
-    <section aria-labelledby="layers" class="flex flex-col gap-5">
+    <section aria-labelledby="broker" class="flex flex-col gap-5">
         <SubHead
-            id="layers"
-            eyebrow="Layers"
-            heading="One boundary among several"
-            lead="The broker is the sharpest edge, but it is one layer. Each layer assumes the one inside it can fail."
+            id="broker"
+            eyebrow="Decision 1"
+            heading="A credential per operation, from a broker"
+            lead="Agents name an operation and get a scoped, short-lived result. The broker never hands out a secret, and a caller never chooses where a request goes, because either would move the vault's power to the broker's socket."
+        />
+        <Points>
+            <Point title="Rejected">
+                Secrets in the agents' environment, which any confused session could read. And a general proxy for
+                every API key, which would put more code in the one service that must stay small, and stop unrelated
+                work whenever it was down.
+            </Point>
+            <Point title="The guarantee">
+                A GitHub token lives an hour and carries only day-to-day scope: code, pull requests, issues, checks and
+                merging. The App key that mints it never leaves the broker. A long window of access is a series of
+                short tokens, never one long-lived token.
+            </Point>
+            <Point title="Callers can't be told apart">
+                The broker cannot tell which program is asking, so it decides by what each operation can do, not by
+                who asks. Nothing it offers is dangerous in the wrong hands for more than an hour.
+            </Point>
+            <Point title="How it fails">
+                If the broker is down, agents lose GitHub access. Nothing falls back to a stored login, because that
+                login was removed. The broker refuses to call GitHub over anything but HTTPS, and the test-only
+                override for that is compiled out of the release binary.
+            </Point>
+            <Point title="Out of the agents' reach">
+                The broker is one static Rust binary in an otherwise empty container. Agents reach it over an
+                encrypted connection that trusts only my own certificate authority. Nothing an agent can write changes
+                what the running broker does: installing it is a separate step that needs a hardware-key touch.
+            </Point>
+            <Point title="Tested before it held anything">
+                Mutation testing found gaps in the broker's own tests: the token reuse window, the signing token's
+                lifetime and git's store and erase calls. They were closed before the first install.
+            </Point>
+            <Point title="Admin work, for now">
+                Settings, rulesets, workflow files and secrets belong to a locked tier that will need an unlock with a
+                hardware key. It is designed and not yet built, so that work is done by hand with my own login.
+            </Point>
+        </Points>
+    </section>
+
+    <section aria-labelledby="tiers" class="flex flex-col gap-5">
+        <SubHead
+            id="tiers"
+            eyebrow="Decision 2"
+            heading="Tiers of trust, where a message is a claim"
+            lead="Authority comes from a tier and a hardware key, never from text. Text in a session can be typed by something other than me, so a message is never permission on its own."
         />
         <Diagram
             name="layers"
-            caption="Three tiers of trust on the workstation, a hardware key in front of the admin tier, and every service on its own segment behind the firewall."
+            caption="Three tiers on the workstation, a hardware key in front of the admin tier, and each service on its own network segment behind the firewall."
         />
         <Points>
             <Point title="Agents">
-                The agents run in a dev container and in toolbox containers. They hold no secrets and reach GitHub
-                only through the broker.
+                The agents run in containers and reach GitHub only through the broker. They are the least trusted
+                tier.
             </Point>
             <Point title="My desktop account">
-                It runs the editor, the browser and games, and is deliberately not trusted with infrastructure either.
-                Its shell startup files are owned by root and marked immutable, so nothing running as that user,
-                including an agent that escaped its container, can plant a command in them.
+                It runs the editor and the browser, and is deliberately not trusted with infrastructure either.
             </Point>
             <Point title="A separate admin account">
-                A second Claude session, the admin agent, runs here. Only it can administer the router, the
-                hypervisor, the service containers and the hardware-key vault. No agent, container or GitHub account can reach it
-                or write to the code it runs, and it runs only code from its own clones, which advance when it reviews
-                them.
+                A second Claude session, the admin agent, runs here. Only it administers the firewall and the service
+                containers. No agent or container can reach it or write to the code it runs, and it
+                runs only code from its own clones, which advance when it reviews them.
             </Point>
             <Point title="A touch for anything critical">
-                Text in a session can be typed by something other than me, so a message is never permission on its
-                own. Changing authentication, sudo, the firewall or SSH access, reading the secret vault, destroying
-                data or publishing outside needs a fresh touch on a hardware key first. The admin agent says what the
-                touch approves; no touch, no action, and it never retries or works around a failure.
+                Changing authentication, sudo, the firewall or SSH access, reading the secret vault, destroying data
+                or publishing outside needs a fresh touch on a hardware key. The admin agent says what the touch
+                approves. No touch, no action, and it never retries or works around a failure.
             </Point>
-            <Point title="Two keys, no standing sudo">
-                Two hardware keys are registered for every key operation (SSH, login and the vault), so either one
-                unlocks and losing one locks nothing out. Logging in to the hypervisor and the router takes a hardware
-                key, and elevated rights on the workstation come from a timed grant, not a standing sudo.
+            <Point title="Held when it mattered">
+                An agent relayed "the owner approved" for a change to a host security setting. The admin agent held
+                the change until I confirmed it directly: an approval relayed over the message queue is a claim.
             </Point>
-            <Point title="A firewall in front of everything">
-                A small dedicated machine runs Proxmox, with OPNsense as the router and firewall over two internet
-                connections. Each service runs in its own small container on its own isolated segment, and the
-                firewall allows only the flows it needs: the broker, the message bus, an egress proxy for the agents'
-                web research, a file drop for devices, home automation and a daily vulnerability scanner. Smart-home
-                devices, tablets and a 3D printer sit on their own isolated network.
-            </Point>
-            <Point title="Watched and scanned">
-                The vulnerability scanner checks the hypervisor and the service containers every day and reports what
-                needs patching, and a lightweight monitor watches all of the machines.
-            </Point>
-        </Points>
-    </section>
-
-    <section aria-labelledby="bus" class="flex flex-col gap-5">
-        <SubHead
-            id="bus"
-            eyebrow="Agents and the admin"
-            heading="A message is a claim, not an approval"
-            lead="The agent team and the admin agent exchange requests over a small self-hosted message bus."
-        />
-        <Points>
-            <Point title="Read as untrusted">
-                The admin side reads every message through a reader that frames it as an untrusted request and escapes
-                everything outside printable ASCII, so a message cannot pass as instructions or smuggle control
-                characters into the session.
-            </Point>
-            <Point title="Approval comes from me">
-                When an agent relays "the owner approved X", the admin agent still waits for me to confirm it
-                directly.
+            <Point title="A segment per service">
+                A separate machine runs the firewall and every service, each in its own small container on its own
+                network segment. The firewall allows only the flows each one needs, and home devices sit on a network
+                of their own.
             </Point>
         </Points>
     </section>
@@ -163,69 +170,66 @@
     <section aria-labelledby="review" class="flex flex-col gap-5">
         <SubHead
             id="review"
-            eyebrow="Review"
-            heading="A security review lane"
-            lead="Pull requests that touch containers, networking, credentials, or code that runs as root on devices wait for the admin agent's security review. Everything else merges on the team's own gates. The review checks what crosses a trust boundary, not style."
+            eyebrow="Decision 3"
+            heading="What the security review refused"
+            lead="A pull request that touches containers, networking, credentials, or code that runs as root on a device waits for the admin agent's security review. Everything else merges through the team's own checks. The review asks what crosses a trust boundary, and the record that matters is what it sent back."
         />
-        <Points>
-            <Point title="A diagram exporter">
-                Its pinned SHA-256 was checked against the digest the publisher's release lists, and it was moved to
-                a toolbox so the dev image stays lean.
-            </Point>
-            <Point title="A profiler">
-                It asked for a capability that would have let it sample every process on the host. It was redone as
-                Docker's default seccomp filter plus exactly one system call, compared rule by rule with the upstream
-                file at a pinned commit.
-            </Point>
-            <Point title="Click and fill in a browser">
-                These let an agent act in signed-in sites, and were approved only once every click and fill wrote an
-                audit line naming the page, the element and the caller, with typed text never logged.
-            </Point>
-        </Points>
+        <DataTable label="What review refused or changed">
+            <thead><tr><th>Request</th><th>What review found</th><th>What shipped</th></tr></thead>
+            <tbody>
+                <tr>
+                    <td>A kernel permission for a profiler</td>
+                    <td>Root in the agents' container could then sample every process on the host, the password manager included</td>
+                    <td>Docker's default system-call filter plus exactly one call, checked rule by rule against the upstream file</td>
+                </tr>
+                <tr>
+                    <td>Click and type in signed-in browser tabs</td>
+                    <td>No record of what an agent did on a signed-in site</td>
+                    <td>An audit line per action before merge; typed text never logged</td>
+                </tr>
+                <tr>
+                    <td>A host setting "the owner approved"</td>
+                    <td>The approval was relayed by an agent</td>
+                    <td>Held until I confirmed it directly</td>
+                </tr>
+                <tr>
+                    <td>A diagram exporter in the agents' image</td>
+                    <td>Its hash checked against the publisher's digest</td>
+                    <td>Moved out of the agents' image into a toolbox</td>
+                </tr>
+            </tbody>
+        </DataTable>
     </section>
 
     <section aria-labelledby="config" class="flex flex-col gap-5">
         <SubHead
             id="config"
-            eyebrow="Configuration and containers"
-            heading="Hosts as code, containers kept small"
-            lead="The machines' configuration is treated like code, and heavy tools are kept out of the agents' container."
+            eyebrow="Underneath"
+            heading="Configuration and supply chain"
+            lead="The machines' configuration is kept as code, and what goes into an image is pinned."
         />
         <Points>
             <Point title="Configuration as code">
-                The live configuration of the workstation, router and hypervisor is captured in a private repository.
-                A drift check compares the live files with it, and a change is committed only after its diff has been
-                read. Secrets never enter it, with a pre-commit hook as the backstop, and its off-machine copy is
-                reached by a key that can do nothing but push and fetch that one repository.
-            </Point>
-            <Point title="Procedures that have run">
-                A procedure becomes a written skill only after it has actually run. Each one names what it disrupts,
-                whether it needs a touch, and how to verify and roll it back.
+                The live configuration of the machines is captured in a private repository. A drift check compares
+                the live files with it, and a change is committed only after its diff has been read. Secrets never
+                enter it, with a pre-commit hook as the backstop.
             </Point>
             <Point title="Separate roles for the machines">
-                The workstation runs the dev containers and the editor. The build server stores no logins and only
-                builds and runs tests, reaching GitHub through the broker like everything else. Production data is
-                mounted read-only in development.
+                The build server stores no logins and only builds and runs tests, reaching GitHub through the broker
+                like everything else.
             </Point>
-            <Point title="Toolbox containers">
-                Heavy toolchains (PCB design, cross-compilers, the GPU game runner) live in toolbox containers the
-                agents reach over SSH, each with its own key and no port forwarding. Adding a tool never rebuilds the
-                agents' container, and the game runner sees the game's repository read-only, with one writable output
-                folder.
-            </Point>
-            <Point title="Pinned and expendable">
-                Every downloaded tool is pinned to an exact version and checked against its publisher's hash before
-                it runs. Toolboxes are the first thing the kernel kills when memory runs out, so a runaway build never
-                takes down the desktop or the admin session.
+            <Point title="Pinned downloads">
+                A tool added to the dev image is pinned to an exact version and checked against its publisher's hash
+                before it runs. Nine older downloads predate that rule and are not hash-checked yet.
             </Point>
             <Point title="Code rules a compiler enforces">
-                The Rust workspaces forbid <code>unsafe</code> and deny unchecked unwraps, indexing, arithmetic and
-                silent conversions. Every secret type has a redacting debug format, and secrets are never logged.
+                The Rust workspaces forbid <code>unsafe</code>, and the compiler rejects code that could crash on bad
+                input or silently overflow a number. Every secret type prints as redacted, and secrets are never
+                logged.
             </Point>
-            <Point title="Supply chain">
-                The dev image's base is pinned to a fixed build tag, every Rust dependency is locked, and the broker
-                treats each new crate as attack surface: it needs a stated reason, a pinned version and a commit of its
-                own.
+            <Point title="Dependencies as attack surface">
+                The dev image's base is pinned to a fixed build tag and every Rust dependency is locked. Each of the
+                broker's five dependencies came in its own commit with its stated reason.
             </Point>
         </Points>
     </section>
