@@ -10,7 +10,7 @@ export type Section = {
 export const overview = {
     route: "/",
     label: "Overview",
-    heading: "Systems Built with Many Agents",
+    heading: "Systems built with a team of AI agents",
 } as const;
 
 export const sections = [
@@ -19,8 +19,8 @@ export const sections = [
         label: "How it's built",
         eyebrow: "How it's built",
         heading: "Running AI agents like an engineering team",
-        lead: "One AI agent works one thing at a time; a crowd of them collides. This is the system that lets many agents build in parallel on two machines without breaking each other's work or the machines.",
-        summary: "Many agents in parallel, without the collisions.",
+        lead: "One AI agent works on one thing at a time. A crowd of them overloads the machine and breaks each other's merges. This is the system that lets many agents build in parallel, and the stages it went through to get there.",
+        summary: "Many agents merging in parallel, with the checks in the structure.",
     },
     {
         route: "/security",
