@@ -3,13 +3,13 @@ import type { Diagram } from "./layout.ts";
 export const diagrams: readonly Diagram[] = [
     {
         name: "overview",
-        alt: "The owner briefs a coordinating agent, which runs lane agents in parallel. Their work reaches each system only through a merge door, on a platform of two machines, a build pool, a jobs ledger and a credential broker.",
+        alt: "The owner briefs a coordinating agent, which runs agents in parallel workstreams. Their work reaches each system only through a merge gate. A workstation and a build server, a jobs ledger and a credential broker support them.",
         direction: "DOWN",
         nodes: [
             { id: "owner", title: "Owner", sub: "decisions, approvals", kind: "plain" },
             { id: "coord", title: "Coordinator agent", sub: "plans, briefs, rules" },
-            { id: "lanes", title: "Lane agents", sub: "one worktree each\nrun in parallel" },
-            { id: "door", title: "Merge door", sub: "tested head only", kind: "good" },
+            { id: "lanes", title: "Workstream agents", sub: "one branch each\nrun in parallel" },
+            { id: "door", title: "Merge gate", sub: "tested head only", kind: "good" },
             {
                 id: "systems",
                 title: "What they built",
@@ -32,7 +32,7 @@ export const diagrams: readonly Diagram[] = [
         links: [
             { from: "owner", to: "coord" },
             { from: "coord", to: "lanes", label: "briefs" },
-            { from: "lanes", to: "door", label: "green lanes" },
+            { from: "lanes", to: "door", label: "passing branches" },
             { from: "door", to: "rustvale" },
             { from: "door", to: "lake" },
             { from: "door", to: "vehicle" },
@@ -43,17 +43,17 @@ export const diagrams: readonly Diagram[] = [
     },
     {
         name: "pipeline",
-        alt: "The coordinator launches lanes; each lane runs its fast tests; the merge door merges green lanes into next; heavy tests and attack rounds run on next; green work is promoted to main.",
+        alt: "The coordinator starts parallel workstreams. Each runs its pre-merge suite, and the merge gate merges passing branches into an integration branch. The full regression run, adversarial review and mutation testing run there, and green work is promoted to main. A failure is bisected to the branch that caused it.",
         direction: "DOWN",
         nodes: [
             { id: "coord", title: "Coordinator", sub: "plans, briefs" },
-            { id: "a", title: "Lane A", sub: "fast tests", kind: "plain" },
-            { id: "b", title: "Lane B", sub: "fast tests", kind: "plain" },
-            { id: "c", title: "Lane C", sub: "fast tests", kind: "plain" },
-            { id: "door", title: "Merge door", sub: "tested head only", kind: "good" },
-            { id: "next", title: "next", sub: "heavy suites,\nattacks, mutation" },
+            { id: "a", title: "Branch A", sub: "pre-merge suite", kind: "plain" },
+            { id: "b", title: "Branch B", sub: "pre-merge suite", kind: "plain" },
+            { id: "c", title: "Branch C", sub: "pre-merge suite", kind: "plain" },
+            { id: "door", title: "Merge gate", sub: "tested head only", kind: "good" },
+            { id: "next", title: "Integration branch", sub: "full regression,\nreview, mutation" },
             { id: "main", title: "main", sub: "promoted", kind: "good" },
-            { id: "bisect", title: "Bisect", sub: "red tip to its lane", kind: "warn" },
+            { id: "bisect", title: "Bisect", sub: "failure to its branch", kind: "warn" },
         ],
         links: [
             { from: "coord", to: "a" },
@@ -69,17 +69,17 @@ export const diagrams: readonly Diagram[] = [
     },
     {
         name: "machines",
-        alt: "The workstation runs the agents, the build pool, engine builds, the heartbeat and the jobs ledger. It sends heavy suites, mutation testing and timed runs to the build server over SSH; the server installs the exact toolchain a commit pins and returns a verdict, or hands the run back.",
+        alt: "The workstation runs the agents, the build pool, engine builds and the resource monitor. It sends the full regression run, mutation testing and timed runs to the build server over SSH; the server installs the exact toolchain a commit pins and returns a verdict, or hands the run back.",
         direction: "DOWN",
         nodes: [
             {
                 id: "ws",
                 title: "Workstation",
                 children: [
-                    { id: "agents", title: "Coordinator + lanes", sub: "one worktree each" },
+                    { id: "agents", title: "Coordinator + workstreams", sub: "one branch each" },
                     { id: "pool", title: "Build pool", sub: "jobserver tokens\nRAM-disk slots, memory guard" },
                     { id: "engine", title: "Engine builds", sub: "anything linking Bevy;\ntest binaries shipped", kind: "plain" },
-                    { id: "beat", title: "Heartbeat", sub: "usage, CPU, alarms", kind: "plain" },
+                    { id: "beat", title: "Resource monitor", sub: "admission control, alarms", kind: "plain" },
                 ],
             },
             { id: "ledger", title: "Jobs ledger", sub: "PostgreSQL: every job\non both machines", kind: "good" },
@@ -88,7 +88,7 @@ export const diagrams: readonly Diagram[] = [
                 title: "Build server",
                 children: [
                     { id: "tool", title: "Toolchain", sub: "installs the commit's\npinned Rust", kind: "plain" },
-                    { id: "heavy", title: "Heavy suites", sub: "gate tests, long runs" },
+                    { id: "heavy", title: "Full regression", sub: "gate tests, long runs" },
                     { id: "mut", title: "Mutation testing", sub: "at module boundaries" },
                     { id: "timed", title: "Timed runs", sub: "judged only when quiet" },
                 ],
