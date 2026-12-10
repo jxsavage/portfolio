@@ -85,17 +85,17 @@ export const vehicleApp: readonly Screenshot[] = [
 
 export const vehicleHardware: readonly Screenshot[] = [
     {
-        file: "vehicle/board-top.webp",
-        alt: "A rendered two-layer circuit board with an OBD cable entry, two CAN transceivers, a buck converter and labelled pigtail holes.",
-        caption: "The CAN board, 72 × 26 mm, rendered from the generated KiCad project. Designed; fabrication is the next step.",
+        file: "vehicle/board-b-top.webp",
+        alt: "A rendered four-layer circuit board with a radio module, a USB-C port, a memory-card slot, CAN and K-line transceivers and a labelled row of OBD pins.",
+        caption: "Revision B, 100 × 54 mm, rendered from its design files. It replaces the store-bought adapter; it has not been ordered.",
         width: 1600,
-        height: 761,
+        height: 891,
     },
     {
-        file: "vehicle/case-exploded.webp",
-        alt: "An exploded view of a two-part printed case with the circuit board between lid and base.",
-        caption: "Its case, generated in build123d and sliced for printing; the in-car copy prints in ASA.",
-        width: 610,
-        height: 655,
+        file: "vehicle/case-b-exploded.webp",
+        alt: "An exploded view of a printed case: a lid, the circuit board, and a base with mounting tabs.",
+        caption: "Its case, generated from the same dimensions; the in-car copy prints in ASA.",
+        width: 701,
+        height: 585,
     },
 ];

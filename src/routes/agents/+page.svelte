@@ -6,16 +6,162 @@
     import Technical from "$lib/Technical.svelte";
     import SubHead from "$lib/SubHead.svelte";
     import Diagram from "$lib/Diagram.svelte";
-    import Points from "$lib/Points.svelte";
-    import Point from "$lib/Point.svelte";
     import DataTable from "$lib/DataTable.svelte";
     import Note from "$lib/Note.svelte";
 
     const facts = [
-        { value: "1,000+", label: "pull requests merged in the game's repo alone" },
-        { value: "2", label: "machines sharing one build pool and ledger" },
-        { value: "35,000+", label: "lines of Rust in the agent tooling" },
-        { value: "18", label: "shared skills every repo loads" },
+        { value: "1,060+", label: "pull requests merged in the game's repo in 27 days" },
+        { value: "<0.5%", label: "of those merges reverted" },
+        { value: "85–96%", label: "C# mutation scores after tests moved to entry points, from 35–64%" },
+        { value: "1,100 of 1,101", label: "agent questions answered on record" },
+    ];
+
+    type Stage = { readonly title: string; readonly body: readonly string[]; readonly evidence: string };
+
+    const stages: readonly Stage[] = [
+        {
+            title: "A memory store",
+            body: [
+                "Lessons lived as markdown notes, one per lesson, in a repository that committed itself after every session. My design rules started there: composition over inheritance, errors as values, immutable data.",
+                "The notes held knowledge but enforced nothing. A rule was only as good as an agent's reading of it.",
+            ],
+            evidence: "The store peaked at 138 notes, and its index had to be compacted by a third.",
+        },
+        {
+            title: "A shared root, with each rule where it can be enforced",
+            body: [
+                "Every note was reviewed and moved to the strongest home that could hold it. A hook or check holds what must always or never happen. The owning repository's guide holds a fact an edit cannot avoid. A skill holds a procedure for a moment.",
+                "The root sits above every project, so each one loads the same guide, skills and agents without copies. Claude Code and Codex read the same rules.",
+            ],
+            evidence:
+                "The guide grew from 16 rules to 29, each with its reason in the commit that added it. 18 shared skills are available to every project, and each loads when its trigger comes up.",
+        },
+        {
+            title: "Tests at the entry point, judged by mutation testing",
+            body: [
+                "A test reaches a module the way its callers do. A guard has to name a real value that can reach it. Mutation testing plants small bugs and checks whether any test notices; it decides which tests and guards stay.",
+                "Mutation runs are slow, so they trail the merge. In the game they run once, after a module's rework, because one mutant of the large simulation crate took about 70 seconds to test.",
+            ],
+            evidence:
+                "On the C# platform, five test projects went from 35–64% to 85–96%. Surviving mutants fell from 4,111 to 956, and the production code got smaller.",
+        },
+        {
+            title: "Deep modules",
+            body: [
+                "Code is grouped by what would be deleted together, and each module gets a narrow interface over real work. Moving code and narrowing its interface are separate passes, with the public surface counted before and after.",
+                "Where a mutant can be made unable to compile, that beats a test. Returning a domain type in place of a primitive does that.",
+            ],
+            evidence:
+                "One C# builder family went from 14 public types and 43 members to 1 type and 3 members. Of 1,696 Rust mutants, 406 only swapped a primitive return for a constant; a domain type makes those impossible to write.",
+        },
+        {
+            title: "Adversarial attack rounds",
+            body: [
+                "Pairs of attacker agents try to break a finished area without seeing each other or the builders' notes. Each ruling on a finding names the property it protects, and a fix lands only with a run on real data.",
+                "A property ruled on in three rounds is a regression that keeps recurring. Its upstream cause (missing data, missing vocabulary or a wrong property) is named before another fix. A property that broke twice gets a mechanical check that sweeps inputs.",
+            ],
+            evidence:
+                "Before rulings were tagged by property, one property broke in all five rounds of a series and nobody saw it. A gate now refuses a round's pull request until the latest attack and mutation results hold for its commit.",
+        },
+        {
+            title: "A message queue",
+            body: [
+                "Agents running in the background could not be messaged, and a question waited up to two hours for an hourly poll. A durable SQLite message queue replaced the polling: events, mail and a log per agent, which survive a container crash so a successor resumes from the log.",
+                "A question carries the agent's default answer, and the agent goes on with it. A permission prompt is denied at once with a hint to rewrite the command, so no agent sits waiting on a person.",
+            ],
+            evidence: "Of 1,101 questions agents have asked, all but one has a recorded answer.",
+        },
+        {
+            title: "A pipeline, not a queue",
+            body: [
+                "Merges stopped waiting for me. Each parallel branch merges into an integration branch once the pre-merge suite passes for what it touched. The full regression run, attack rounds and mutation testing run once per batch, on the merged result.",
+                "A branch reruns only for a textual conflict, never because the integration branch moved. A red result is bisected to the branch that caused it, which repairs it while the others keep merging. One merge script checks that the commit it merges is the commit that was tested, and a hook refuses every other way to merge.",
+            ],
+            evidence:
+                "The game merged over 1,060 pull requests in 27 days, about 39 a day. About 5 were reverted, under half a percent, and about 25 more repaired a red integration branch.",
+        },
+        {
+            title: "Admission control and ledgers",
+            body: [
+                "Builds moved to a RAM disk to spare the SSD. Every Rust build on the workstation draws from one machine-wide pool and starts only when CPU, memory and the RAM disk have room. A resource monitor checks usage against the subscription cap and answers GO, HOLD or STOP before a new agent starts.",
+                "A jobs ledger in PostgreSQL, shared by the workstation and a build server, records each job's peak memory, disk and CPU time. It admits and routes each job by the 90th percentile of its last 30 green runs. A friction ledger records the minutes agents lose to the machine, and why.",
+            ],
+            evidence:
+                "About 17,800 builds went through the pool in 30 days. They waited about as long as they ran: the hardware was the limit, and builds queued for it instead of overloading the machine.",
+        },
+        {
+            title: "An architecture pass after a feature works",
+            body: [
+                "Agents on parallel branches optimize for making one change work, and the interfaces drift. A read-only architect agent reads each batch of merges and rules on every interface that grew. A tool counts each module's interface against a checked-in baseline, so growth shows in the pull request.",
+                "After a feature works, each module goes through four passes, one pull request each: deepen, state its invariants, shrink, then mutation-test. Deepening and shrinking must leave the deterministic simulation's state hashes unchanged. An invariant pass may change them, with each change explained.",
+            ],
+            evidence:
+                "In the game's voxel module, public items went from 34 to 1 and callers from 76 to 4. The simulation crate's public items went from 2,010 to 1,608, partly by moving code into new crates.",
+        },
+    ];
+
+    type Optimization = {
+        readonly title: string;
+        readonly problem: string;
+        readonly mechanism: string;
+        readonly result: string;
+    };
+
+    const optimizations: readonly Optimization[] = [
+        {
+            title: "Blind attacker pairs",
+            problem: "A reviewer who reads the builder's reasoning inherits its blind spots.",
+            mechanism:
+                "Two attackers break the same area without seeing each other. Findings both made, against findings only one made, estimate how much neither found.",
+            result: "One round found 8 defects, 4 of them by both attackers. An overlap of half means more defects remain to be found.",
+        },
+        {
+            title: "Measure before patching again",
+            problem:
+                "Idle drones in the game slept and replayed missed ticks on waking. Each round found a new way the replay disagreed with a drone that stayed awake.",
+            mechanism:
+                "A property broken three rounds running points at the design. The branch measured what sleep saved before patching it a fourth time.",
+            result:
+                "Stepping every drone every tick cost under 1% of a tick at 4 drones and 2.8% at 16. Sleep was deleted with its catch-up code, three settings and their tests.",
+        },
+        {
+            title: "Probes written now, built once",
+            problem: "Attackers need to run code, and build capacity is the bottleneck.",
+            mechanism: "Attackers write their probes as tests without compiling. One branch later runs them all in a single build.",
+            result: "Ten probes from two attackers ran in one build: 8 confirmed defects, and 2 suspicions ruled out.",
+        },
+        {
+            title: "Admission control",
+            problem: "A dozen agents compiling Rust at once take a 32-thread machine down.",
+            mechanism:
+                "Each build takes a slot sized to its measured peak memory and waits for CPU, memory and disk room. All builds share one pool of compiler jobs.",
+            result: "About 17,800 builds in 30 days spent about as long waiting for room as running.",
+        },
+        {
+            title: "A ledger of lost time",
+            problem: "Agents lose time to the machine, and nobody sees where.",
+            mechanism: "Each agent records the minutes it lost and the cause. The summary ranks the next tooling fix.",
+            result: "About 18,000 minutes were recorded in 30 days. 57% was waiting for a build slot, which justified the build pool work.",
+        },
+        {
+            title: "Questions with a default answer",
+            problem: "An agent that stops to ask a question stops working.",
+            mechanism: "Every question carries the agent's default, and the agent continues on it. A hook flags any question left unanswered.",
+            result: "1,101 questions, all but one answered on record.",
+        },
+        {
+            title: "Measuring what holds the GPU",
+            problem: "One GPU, and many branches that need screenshots of the game to judge their work.",
+            mechanism: "Each render run was measured: build type, inputs and how long it held the GPU.",
+            result:
+                "Over 608 runs, a debug build held the GPU 99 s at the median against 37 s for release, and 11% of runs repeated identical inputs. Frames are now reused when the inputs match.",
+        },
+        {
+            title: "Hang detection that calibrates itself",
+            problem: "A hand-set timeout is too short for some test binaries and far too long for others.",
+            mechanism: "Each test binary's deadline is derived from its own history in the jobs ledger.",
+            result: "The deadline is twice the 90th percentile of that binary's last 30 green runs.",
+        },
     ];
 </script>
 
@@ -23,211 +169,118 @@
 
 <Summary>
     <p>
-        One AI coding agent is fast but works one thing at a time, and a crowd of them collides: they overload the machine, break each other's merges, and report work as passing when it is not. I wanted the speed of many agents without that mess, so I built the system they work in.
+        One AI coding agent is fast but works on one thing at a time. A crowd of them overloads the machine, breaks
+        each other's merges, and reports work as passing when it is not. I wanted the speed of many agents without
+        that, so I built the system they work in.
     </p>
     <p>
-        A coordinating agent turns my decisions into briefs and splits the work into lanes. Each lane is its own agent in its own copy of the code. Work merges only through a door that checks the exact commit that was tested, and builds share a pool across two machines, a workstation and a build server, with hard limits on CPU, memory and usage.
+        Agents write the code. I set the design, the rules and the gates. The system keeps its correctness in its
+        structure: every change merges through one gate that checks the exact commit that was tested, expensive
+        checks run once on the merged result, and a failure is traced back to the change that caused it.
     </p>
     <p>
-        In the game's repository alone, that setup has merged over a thousand pull requests, and the same system built every other project on this site.
+        In 27 days the game's repository merged over 1,060 pull requests, and fewer than 1 in 200 was reverted. The
+        same system built every other project on this site.
     </p>
 </Summary>
 
 <KeyFacts {facts} />
 
 <Technical
-    lead="How the work is split, merged and kept within the machines: the pipeline, the two machines, the build pool, and the mistakes that became rules."
+    lead="How the system got here, one stage at a time, then the workflow optimizations that made many agents faster and kept them honest."
 >
+    <section aria-labelledby="stages" class="flex flex-col gap-6">
+        <SubHead
+            id="stages"
+            eyebrow="Evolution"
+            heading="How the system evolved"
+            lead="Each stage moved a lesson from advice an agent might follow into a mechanism that applies every time."
+        />
+        <ol class="flex flex-col border-t border-rule">
+            {#each stages as stage, i (stage.title)}
+                <li class="grid grid-cols-[2.25rem_1fr] gap-x-2 border-b border-rule py-5 sm:grid-cols-[3rem_1fr]">
+                    <span class="pt-1 font-mono text-sm text-accent" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+                    <div class="flex flex-col gap-2.5">
+                        <h3 class="text-lg font-bold">{stage.title}</h3>
+                        {#each stage.body as paragraph (paragraph)}
+                            <p class="max-w-prose text-muted">{paragraph}</p>
+                        {/each}
+                        <p class="max-w-prose rounded-sm bg-panel px-3 py-2 text-sm">
+                            <span class="font-mono text-xs tracking-wide text-good uppercase">Evidence</span>
+                            <span class="block pt-0.5">{stage.evidence}</span>
+                        </p>
+                    </div>
+                </li>
+            {/each}
+        </ol>
+        <Diagram
+            name="pipeline"
+            caption="The pipeline today. Parallel branches pass their own pre-merge tests and merge through one script. The expensive checks run once, on the integration branch, and a red result is bisected to its branch."
+        />
+    </section>
 
-<Diagram
-    name="pipeline"
-    caption="Lanes build in parallel and pass their own fast tests; the expensive checks run once, on the integrated branch."
-/>
+    <section aria-labelledby="optimizations" class="flex flex-col gap-6">
+        <SubHead
+            id="optimizations"
+            eyebrow="Workflow optimizations"
+            heading="What made many agents faster, and what kept them honest"
+            lead="Each started as something that went wrong or ran slow, and ended as a mechanism with a number behind it."
+        />
+        <ul class="grid gap-4 sm:grid-cols-2">
+            {#each optimizations as item (item.title)}
+                <li class="flex flex-col gap-3 rounded-md bg-panel p-4">
+                    <h3 class="text-lg font-bold">{item.title}</h3>
+                    <dl class="flex flex-col gap-2 text-sm">
+                        <div>
+                            <dt class="font-mono text-xs tracking-wide text-muted uppercase">Problem</dt>
+                            <dd>{item.problem}</dd>
+                        </div>
+                        <div>
+                            <dt class="font-mono text-xs tracking-wide text-muted uppercase">Mechanism</dt>
+                            <dd>{item.mechanism}</dd>
+                        </div>
+                        <div class="border-t border-rule pt-2">
+                            <dt class="font-mono text-xs tracking-wide text-good uppercase">Result</dt>
+                            <dd class="font-medium">{item.result}</dd>
+                        </div>
+                    </dl>
+                </li>
+            {/each}
+        </ul>
+    </section>
 
-<Points>
-    <Point title="Lanes, not a queue">
-        Several agents build at once, each in its own git worktree with its own build folder. A lane only reruns for a
-        real merge conflict, never just because the integration branch moved. Expensive checks run once on the
-        merged result, not on every lane, so the build stage stays full instead of waiting in line.
-    </Point>
-    <Point title="A merge door">
-        A script merges a lane only if the commit it tested is the commit being merged, and a hook refuses any other
-        way of merging. If a merge breaks the build, a bisect finds the lane responsible, and that lane fixes forward
-        while the others keep moving.
-    </Point>
-    <Point title="Agents ask, then keep going">
-        Agents report on a durable message bus: started, progress, question, heavy-run request, done or failed. A
-        question always comes with the agent's default answer, and the agent carries on with that default. Each agent
-        keeps a log of what it did, what it is doing and anything it left dirty, so a crashed agent's successor can
-        pick up exactly where it stopped.
-    </Point>
-    <Point title="Attack rounds">
-        Pairs of separate attacker agents try to break a finished area without seeing the builders' reasoning. Each
-        finding names the property it breaks and its reach on real data. A property that breaks twice gets a
-        mechanical check that sweeps every input, not another one-off fix.
-    </Point>
-    <Point title="Mutation testing at the boundary">
-        At each change to a module's interface, mutation testing scores the module before and after. A test the score
-        never credits is deleted; a mutant that survives in code no input can reach marks a guard to delete. Tests
-        are written at a module's entry point, the way its callers reach it.
-    </Point>
-    <Point title="Knowledge lives in the repo">
-        Each tree has a guide of rules and traps, never a copy of what the code says. Procedures are written as
-        reusable skills: attack rounds, opening, running and landing a plan, killing a process safely. A message from
-        another agent is treated as data. It never counts as permission.
-    </Point>
-</Points>
+    <DataTable label="Agent work, in numbers">
+        <thead><tr><th>Measure</th><th>Volume</th><th>How much held up</th></tr></thead>
+        <tbody>
+            <tr>
+                <td>Pull requests merged, game repo</td><td class="num">1,060+ in 27 days</td><td
+                    >About 5 reverted (under 0.5%); about 25 repaired a red integration branch</td
+                >
+            </tr>
+            <tr>
+                <td>Builds admitted by the pool</td><td class="num">~17,800 in 30 days</td><td
+                    >Waited about as long as they ran, queued for room</td
+                >
+            </tr>
+            <tr><td>Agent questions</td><td class="num">1,101</td><td>All but one answered on record</td></tr>
+            <tr>
+                <td>Agent sessions</td><td class="num">7 coordinating</td><td
+                    >About 6,200 subagent transcripts beneath them</td
+                >
+            </tr>
+            <tr>
+                <td>Code in the seven repositories</td><td class="num">~800k lines of Rust</td><td
+                    >Plus about 256k of C#, 98k of Python and 70k of TypeScript, tests included</td
+                >
+            </tr>
+            <tr>
+                <td>Agent tooling</td><td class="num">~36,000 lines of Rust</td><td>About 13,000 of them tests</td>
+            </tr>
+        </tbody>
+    </DataTable>
 
-<section aria-labelledby="machines" class="flex flex-col gap-5">
-    <SubHead
-        id="machines"
-        eyebrow="Two machines"
-        heading="One workstation, one build server"
-        lead="The agents run on a workstation. A second machine takes the long, heavy and timing-sensitive work, reached over SSH, with every run recorded in one ledger across both."
-    />
-    <Diagram name="machines" />
-    <Points>
-        <Point title="Work goes where it fits">
-            One command routes a run: heavy test suites, mutation sweeps and long random-play runs go to the build
-            server, and quick checks stay local. The routing reads what each machine has free (cores, RAM disk,
-            memory) before it sends anything.
-        </Point>
-        <Point title="Build once, run anywhere">
-            Anything that links the game engine is built only on the workstation; the build server has no room for
-            it. Its test binaries are shipped across and run there, so the heavy suites never wait on a second
-            compile.
-        </Point>
-        <Point title="The right toolchain, every time">
-            Each repo pins its exact Rust toolchain. The build server asks which toolchain a commit pins and installs
-            it if it lacks it, so a run on either machine compiles with the same compiler.
-        </Point>
-        <Point title="Fallback, not failure">
-            If the build server is busy or gives no verdict, it hands the run back and it runs on the workstation. A
-            verdict is read only from the run that finished, never from a partial log before the handover.
-        </Point>
-        <Point title="Timing judged only when quiet">
-            Timing tests judge only on the build server, and only when it is quiet. Anywhere else they pass with a
-            "not judged" line, so a loaded machine never fails a lane for being slow.
-        </Point>
-        <Point title="One ledger, both machines">
-            A PostgreSQL jobs ledger records every build, test and agent lane on either machine: what ran, where, for
-            how long, its peak memory and its folder. Asking what the machines are doing is one command.
-        </Point>
-    </Points>
-</section>
-
-<section aria-labelledby="pool" class="flex flex-col gap-5">
-    <SubHead
-        id="pool"
-        eyebrow="Hard limits"
-        heading="A build pool and a heartbeat"
-        lead="A dozen agents compiling Rust at once will take a machine down unless something stops them. Two things do."
-    />
-    <Points>
-        <Point title="The build pool">
-            Every cargo build goes through a shim. It takes a build slot sized to the build's measured peak, waits at
-            an admission gate for room on the RAM disk and in memory, and shares one pool of jobserver tokens across
-            every process, so parallel builds split the cores instead of fighting over them. Builds run on a RAM
-            disk, never on the SSD.
-        </Point>
-        <Point title="A memory guard">
-            Heavy commands run under a memory guard that stops their own process group before the container's limit,
-            so the build dies rather than the editor or another session.
-        </Point>
-        <Point title="The heartbeat">
-            A heartbeat reads usage against the week's budget, CPU, memory and the RAM disk each minute. It says GO,
-            HOLD or STOP before any new agent starts, and raises alarms for a starved build, a slow or stalled one, a
-            machine that is thrashing, a backlog on the build server, or an agent that has gone quiet.
-        </Point>
-        <Point title="Room for a person">
-            The machine also has a person on it. A reservation hands cores and the GPU to me while I play-test the
-            game, and gives them back on a timer, so I never have to remember to.
-        </Point>
-        <Point title="Kill only what you started">
-            Agents kill only by the process ID they captured at launch. A hook refuses killing by name or pattern,
-            because another session's process has the same name as yours.
-        </Point>
-        <Point title="Scratch is yours to clean">
-            Each agent's scratch goes under one folder named for its task, deleted when it ends. A reaper frees the
-            build folders of finished lanes; a folder kept on purpose carries a file saying why.
-        </Point>
-    </Points>
-</section>
-
-<DataTable label="Agent work, in numbers">
-    <thead><tr><th>Measure</th><th>Value</th><th>Where</th></tr></thead>
-    <tbody>
-        <tr><td>Pull requests merged</td><td class="num">1,000+</td><td>Game repo alone</td></tr>
-        <tr><td>Commits</td><td class="num">13,000+</td><td>All seven repositories</td></tr>
-        <tr>
-            <td>Code written</td><td class="num">1.4M lines</td><td
-                >Rust 918k, C# 256k, Python 113k, TypeScript 71k, plus SQL, shaders, Kotlin and Svelte; tests included</td
-            >
-        </tr>
-        <tr><td>Documentation and research</td><td class="num">700,000+ lines</td><td>Guides, plans, research notes and design docs</td></tr>
-        <tr><td>Data and fixtures</td><td class="num">1.4M lines</td><td>Content tables, traces, test data and configuration</td></tr>
-        <tr><td>Reference sources</td><td class="num">120,000+ lines</td><td>Third-party sources collected for study, not written here</td></tr>
-        <tr><td>Everything tracked</td><td class="num">15,000 files, 490 MB</td><td>All seven repositories, art and models included</td></tr>
-        <tr><td>Agent session transcripts</td><td class="num">6,100+ sessions, 12 GB</td><td>The longest single session alone is 1.8 GB</td></tr>
-        <tr><td>Shared agent skills</td><td class="num">18</td><td>Reusable procedures every repo loads</td></tr>
-        <tr><td>Agent tooling</td><td class="num">35,000+ lines</td><td>The Rust CLI behind the pool, ledger and heartbeat</td></tr>
-    </tbody>
-</DataTable>
-
-<section aria-labelledby="lessons" class="flex flex-col gap-5">
-    <SubHead
-        id="lessons"
-        eyebrow="What went wrong"
-        heading="Mistakes that became rules"
-        lead="Running many agents breaks in its own particular ways. When one happens, it becomes a check, not a note."
-    />
-    <ul class="flex flex-col gap-3">
-        <li class="lesson-grid">
-            <span class="pt-0.5 font-mono text-xs text-accent">Wait loops</span>
-            <span
-                >Agents on the build machine wrote "wait while a process named X runs" loops. Each loop matched its own
-                command line, so it waited on itself, and some ran for over 16 hours. A guard refuses that pattern
-                locally, and a <code>wait</code> command waits on a specific process ID with a deadline, on either
-                machine.</span
-            >
-        </li>
-        <li class="lesson-grid">
-            <span class="pt-0.5 font-mono text-xs text-accent">Overload</span>
-            <span
-                >Two lanes ran their final checks at once, and a network test timed out on the loaded machine. The
-                test was split: whether a join works stays in the fast tests with a generous limit, and how fast it is
-                became a timing test judged only on a quiet machine.</span
-            >
-        </li>
-        <li class="lesson-grid">
-            <span class="pt-0.5 font-mono text-xs text-accent">Missed tests</span>
-            <span
-                >A change to the simulation broke a test in a crate that depends on it. The lane never ran that test,
-                because lanes tested only the crates they changed. Lanes now also test every core crate that depends
-                on a changed one.</span
-            >
-        </li>
-        <li class="lesson-grid">
-            <span class="pt-0.5 font-mono text-xs text-accent">False green</span>
-            <span
-                >The lane-finishing tool once split a combined test log by crate, matched a failing test to no crate,
-                and reported green. Now, before any green line, it rereads every log the run wrote as plain text, and
-                any failed test there turns the run red.</span
-            >
-        </li>
-        <li class="lesson-grid">
-            <span class="pt-0.5 font-mono text-xs text-accent">Machine-bound tests</span>
-            <span
-                >Some tool tests passed on the workstation and failed on the build server: they reached a binary at a
-                path only the workstation has, or read the real server's busy state. They now get fakes, so they pass
-                or fail the same on every machine.</span
-            >
-        </li>
-    </ul>
-</section>
-
-<Note>
-    The agents are Claude Code sessions. I set direction, approve designs and make the calls the guides reserve for
-    me; the coordinating agent turns those into briefs, rules on what lanes ask, and merges.
-</Note>
+    <Note>
+        The agents are Claude Code sessions. I set direction, approve designs and make the decisions the rules reserve
+        for a person. A coordinating agent turns those into briefs, answers what the parallel branches ask, and merges.
+    </Note>
 </Technical>

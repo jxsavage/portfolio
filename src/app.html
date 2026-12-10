@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
     <head>
         <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
         <link
@@ -15,6 +15,27 @@
                 if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
             } catch {}
             addEventListener("DOMContentLoaded", () => {
+                const strip = document.getElementById("tab-strip");
+                const tab = strip?.querySelector('[aria-current="page"]');
+                if (strip && tab instanceof HTMLElement) {
+                    // The stylesheet can still be loading here, so the strip may not scroll yet; load tries again
+                    // unless the reader has scrolled it.
+                    const reveal = () => {
+                        strip.scrollLeft = Math.max(0, tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2);
+                    };
+                    reveal();
+                    addEventListener("load", () => strip.scrollLeft === 0 && reveal());
+                }
+                if (strip?.parentElement && !CSS.supports("animation-timeline: scroll()")) {
+                    const frame = strip.parentElement;
+                    const mark = () => {
+                        frame.dataset.start = String(strip.scrollLeft > 4);
+                        frame.dataset.end = String(strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 4);
+                    };
+                    mark();
+                    strip.addEventListener("scroll", mark, { passive: true });
+                    addEventListener("resize", mark);
+                }
                 const button = document.getElementById("theme-toggle");
                 if (button === null) return;
                 const label = () => {

@@ -1,7 +1,24 @@
 <script lang="ts">
     import { resolve } from "$app/paths";
-    import { overview, sections } from "$lib/sections.ts";
+    import { overview, sections, type Section } from "$lib/sections.ts";
     import Diagram from "$lib/Diagram.svelte";
+
+    const guarantees: Record<Section["route"], string> = {
+        "/agents":
+            "Every change merges through one gate that checks the exact commit that was tested. In 27 days the game merged over 1,060 pull requests, and fewer than 1 in 200 was reverted.",
+        "/security":
+            "A broker hands agents a short-lived credential for each operation. No message an agent receives can grant it more authority.",
+        "/markets":
+            "Missing data is a type, checked when it enters. A rebuild from scratch matched the old one on 162 tables and 570 million rows, with 0 differences.",
+        "/rustvale":
+            "Only inputs cross the network, and every player's simulation must match bit for bit. Bots played 3.78 million ticks with 7,355 save-and-reloads and 0 mismatches.",
+        "/vehicle":
+            "Everything sent to the car is a read request, and that rule is held three ways. Below a proven 10 V of battery, nothing is sent.",
+        "/platform":
+            "Some admin calls report success without taking effect. So each tool records whether its success has been proven downstream: 73 are, and 44 are still to test.",
+        "/crawler":
+            "A model judges what a page is showing, and deterministic code extracts the facts. It never tries to get past a bot check.",
+    };
 
     const chips = [
         "Rust",
@@ -21,39 +38,44 @@
 <header class="flex flex-col gap-4">
     <span class="eyebrow">Engineering portfolio · Building with AI agents</span>
     <h1 class="text-hero font-bold tracking-tight">{overview.heading}</h1>
-    <p class="max-w-prose text-lg text-muted">
-        These systems are where years of building with AI have led: from code completion in Copilot, to the
-        integrations I build at work, to the agent system that now builds with me. Each one is
-        built by a team of AI coding agents working in parallel, and each is aimed at a specific problem: a multiplayer co-op voxel survival, farming and automation game, in
-        procedurally generated worlds you can dig through, a data lake that had to stop silent errors in ten years of market data, a tablet app that
-        reads a car's diagnostics live and keeps every drive's history, a web crawler that does not need a new rule for every site, and an experimental platform on Microsoft Power Platform that tested how far it can be built on and automated.
+    <p class="max-w-prose text-lg">
+        In each of these systems, correctness lives in the structure. A type, a check or a gate refuses the wrong
+        state, so nothing depends on someone remembering to be careful.
     </p>
     <p class="max-w-prose text-muted">
-        Underneath them is the system the agents work in: lanes in parallel across two machines, a merge door that
-        checks every change, and a broker so no agent holds a secret. Each page starts with a short summary for anyone,
-        then the technical detail for engineers.
+        These systems are where years of building with AI have led: from code completion in Copilot, to the
+        integrations I build at work, to the agent system that now builds with me. AI coding agents working in
+        parallel wrote them. I set the design, the rules and the gates they work inside.
+    </p>
+    <p class="max-w-prose text-muted">
+        Each page starts with a short summary for anyone, then the technical detail for engineers.
     </p>
     <ul class="mt-1 flex flex-wrap gap-2" aria-label="Languages and tools">
         {#each chips as chip (chip)}
-            <li class="rounded-sm border border-rule bg-panel px-2.5 py-0.5 font-mono text-xs text-muted">{chip}</li>
+            <li class="rounded-sm bg-panel px-2.5 py-0.5 font-mono text-xs text-muted">{chip}</li>
         {/each}
     </ul>
 </header>
 
+<section aria-labelledby="pages" class="flex flex-col gap-4">
+    <h2 id="pages" class="text-2xl font-bold">What each system guarantees</h2>
+    <ul class="flex flex-col border-t border-rule">
+        {#each sections as section (section.route)}
+            <li class="border-b border-rule">
+                <a
+                    href={resolve(`${section.route}/`)}
+                    class="group -mx-3 flex flex-col gap-1.5 rounded-sm px-3 py-4 text-ink no-underline transition-colors hover:bg-raised"
+                >
+                    <span class="eyebrow">{section.eyebrow}</span>
+                    <h3 class="text-xl font-bold group-hover:text-accent">{section.heading}</h3>
+                    <span class="max-w-prose text-muted">{guarantees[section.route]}</span>
+                </a>
+            </li>
+        {/each}
+    </ul>
+</section>
+
 <Diagram
     name="overview"
-    caption="I set direction and make the calls; a coordinating agent turns them into lanes, and nothing reaches a system except through the merge door."
+    caption="I set direction and make the calls. A coordinating agent turns them into briefs for agents working in parallel, and no change reaches a system without passing the same merge checks."
 />
-
-<section aria-label="Sections" class="grid gap-4 sm:grid-cols-2">
-    {#each sections as section (section.route)}
-        <a
-            href={resolve(`${section.route}/`)}
-            class="flex flex-col gap-2 rounded-md border border-rule bg-panel p-5 text-ink no-underline transition-colors hover:border-accent"
-        >
-            <span class="eyebrow">{section.eyebrow}</span>
-            <h2 class="text-xl font-bold">{section.heading}</h2>
-            <p class="text-muted">{section.summary}</p>
-        </a>
-    {/each}
-</section>
