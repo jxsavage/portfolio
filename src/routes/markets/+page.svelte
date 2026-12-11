@@ -33,15 +33,14 @@
         in SQL at all.
     </p>
     <p>
-        I rebuilt it as a typed data lake in Rust. Five properties hold it, and each answers a question any finance
-        team asks of its numbers. Missing data is a type, checked where data enters. Every value knows when it became
-        known. A rebuild gives the same bytes, and history only grows. Data that fits no known format is refused, and
+        I rebuilt it as a typed data lake in Rust. Five properties hold it. Missing data is a type, checked where
+        data enters. Every value knows when it became known. A rebuild gives the same bytes, and history only grows. Data that fits no known format is refused, and
         the cost of refusing is named.
     </p>
     <p>
         The fifth property is an outside answer key. Kenneth French's data library publishes the factor returns that
         academic finance measures itself against: the market, size, momentum and short-term reversal. He builds them
-        from CRSP and Compustat, the licensed reference datasets. The lake rebuilds the same factors from its own
+        from CRSP and Compustat. The lake rebuilds the same factors from its own
         tables, without either, and its market factor matches his at 0.997 daily correlation, with size, momentum and
         reversal between 0.980 and 0.987. The pass margin was set before the first run. Matching an independent
         reference built from different sources is the strongest single check that the data underneath is right.
@@ -51,7 +50,7 @@
 <KeyFacts {facts} />
 
 <Technical
-    lead="Why the warehouse was replaced, then the design in five properties, each with its parallel in finance, the check that enforces it and what happened when it was tested. Then how it fails."
+    lead="Why the warehouse was replaced, then the design in five properties, the check that enforces it and what happened when it was tested. Then how it fails."
 >
     <Diagram
         name="lake"
@@ -117,27 +116,25 @@
         <SubHead
             id="decision"
             eyebrow="The decision"
-            heading="Meaning in the types"
-            lead="The transforms left SQL for typed Rust, tested in memory and mutation-tested. What was weighed:"
+            heading="Why typed Rust"
+            lead="Each of the four classes can be ruled out by a type, so the transforms moved from SQL to Rust, where they are tested in memory and mutation-tested."
         />
         <Points>
-            <Point title="Better SQL, rejected">
-                SQL has no types that carry meaning, no fast tests and no mutation testing. Each of the four classes
-                had a type-level design. More care, query by query, was the defence that had already failed.
+            <Point title="Why not better SQL">
+                SQL types can't carry what a value means, and SQL has no fast unit tests or mutation testing. Careful
+                review, query by query, is what had already failed.
             </Point>
-            <Point title="A dataframe library, rejected">
-                It checks columns only at run time. It is kept behind one crate that transforms cannot import, and a
-                dependency boundary test holds that line.
+            <Point title="Why not a dataframe library">
+                A dataframe checks its columns only when the code runs. The lake uses one for reading files, behind a
+                single crate that transform code is not allowed to import.
             </Point>
-            <Point title="Three designs, judged">
-                Three designs went to three judges. Every judge showed that none of the three stopped a read of the
-                future at compile time; one wrote a program that reads tomorrow's value and compiles. The chosen design
-                inverts control, below. Its prototype compiled with 23 must-not-compile cases.
+            <Point title="Picking the design">
+                I drafted three designs and had each reviewed independently. All three still let code read a future
+                value and compile, and one review proved it with a working program. The design I chose turns control
+                around: the framework calls each computation with data already cut to its date. Its prototype passed
+                23 cases of code that must not compile.
             </Point>
-            <Point title="Where it stands">
-                Production builds the lake every night. Retiring the warehouse is under way, and deleting its code is
-                the open step.
-            </Point>
+            <Point title="In production">The lake builds in production every night.</Point>
         </Points>
     </section>
 
@@ -154,10 +151,6 @@
     Unknown,
 }`}</code></pre>
         <Points>
-            <Point title="In finance terms">
-                "The account earned $0 of interest" and "we never got the statement" are different facts. A report
-                built from the second as if it were the first is wrong, and nothing on the page shows it.
-            </Point>
             <Point title="What holds it">
                 A reading has no arithmetic and no default, so it cannot be summed, ranked or turned into a zero
                 without saying which case it is. 78 test programs must fail to compile. One of them defaults a source's
@@ -187,10 +180,6 @@
             lead="Each value carries the time it became public. Instead of trusting each query to filter by date, the framework hands each computation a read-only view already cut to its as-of date, and calls it once per output row. A computation has no way to ask for the future."
         />
         <Points>
-            <Point title="In finance terms">
-                A restatement asks what was known on the original filing date. As-of data answers that for any past
-                date, from the same tables.
-            </Point>
             <Point title="Research can't get it wrong">
                 A research idea is a function the framework calls once per row, with only the data known at that
                 moment. It cannot do the join or the date cut wrong, because it never does them.
@@ -215,10 +204,6 @@
             lead="A build's ID is a hash of its inputs and code. A rebuild from scratch is compared byte for byte with the build it replaces. A new build that rewrites past rows without an explanation is refused."
         />
         <Points>
-            <Point title="In finance terms">
-                Re-run last quarter's numbers and get the same bytes. A closed period stays closed unless a correction
-                says why it changed.
-            </Point>
             <Point title="The number">
                 After a production fix, a rebuild from scratch was compared with the build before it: 162 tables and
                 569,962,788 rows the same, with 0 differences.
@@ -238,10 +223,6 @@
             lead="Each source has a parser per version of its file format. A file that fits none of them is refused, never coerced."
         />
         <Points>
-            <Point title="In finance terms">
-                A regulator revises a filing form, or a bank changes its CSV export. Guessing silently corrupts every
-                report downstream.
-            </Point>
             <Point title="The number">
                 21% of document files, 63,531 of 302,305, were held back until their layout was understood, rather
                 than parsed by guess.
@@ -271,14 +252,6 @@
             </tbody>
         </DataTable>
         <Points>
-            <Point title="In finance terms">
-                Reconcile to the bank statement, not to your own old system. An outside answer key catches errors that
-                your own checks all agree with.
-            </Point>
-            <Point title="How to read it">
-                A correlation of 0.997 means the two series' daily moves line up almost exactly; 1 would be identical.
-                Tracking error is how far apart they wander in a year.
-            </Point>
             <Point title="A margin set in advance">
                 The run is pinned, and the check fails when a pinned correlation falls more than 0.01 below its pin.
                 The margin was set before any number existed. A held-out period from October 2025 reports correlation
@@ -289,9 +262,8 @@
                 daily correlation was 0.737. After the fix and two related rulings it is 0.9795; the check does not
                 separate their effects.
             </Point>
-            <Point title="Not done yet">
-                Value, profitability and investment factors need book equity, which the lake does not build yet. No
-                gate runs the check on every merge yet; that is the open step.
+            <Point title="What it doesn't cover">
+                Value, profitability and investment factors need book equity, which the lake does not build.
             </Point>
         </Points>
     </section>
