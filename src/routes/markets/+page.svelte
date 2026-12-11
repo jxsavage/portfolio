@@ -27,10 +27,11 @@
         models in dbt over PostgreSQL, turning about ten years of public filings, prices and market data into tables.
     </p>
     <p>
-        The hard part was never writing the queries. It was knowing what a value means. In SQL a 0, a NULL and an
-        empty result can each mean "measured, and zero", "known to be none" or "never received", and only logic buried
-        inside each query tells them apart. An audit confirmed 255 findings, and the worst of them could not be patched
-        in SQL at all.
+        The danger in a warehouse like that is not a crash. It is a number that looks right and is not. When one
+        short-selling feed went down, the warehouse stored its missing days as zeros, so research saw short selling
+        stop. 146,158 filings were dated before they were public, so backtests traded on news nobody had yet. An audit
+        confirmed 255 problems like these, and the worst were built into how the tables were designed, so no
+        query-by-query fix could reach them.
     </p>
     <p>
         I rebuilt it as a typed data lake in Rust. Five properties hold it. Missing data is a type, checked where
