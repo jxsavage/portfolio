@@ -13,10 +13,9 @@
         { value: "1,060+", label: "pull requests merged in the game's repo in 27 days" },
         { value: "<0.5%", label: "of those merges reverted" },
         { value: "85–96%", label: "C# mutation scores after tests moved to entry points, from 35–64%" },
-        { value: "1,100 of 1,101", label: "agent questions answered on record" },
     ];
 
-    type Stage = { readonly title: string; readonly body: readonly string[]; readonly evidence: string };
+    type Stage = { readonly title: string; readonly body: readonly string[] };
 
     const stages: readonly Stage[] = [
         {
@@ -25,7 +24,6 @@
                 "Lessons lived as markdown notes, one per lesson, in a repository that committed itself after every session. My design rules started there: composition over inheritance, errors as values, immutable data.",
                 "The notes held knowledge but enforced nothing. A rule was only as good as an agent's reading of it.",
             ],
-            evidence: "The store peaked at 138 notes, and its index had to be compacted by a third.",
         },
         {
             title: "A shared root, with each rule where it can be enforced",
@@ -33,26 +31,22 @@
                 "Every note was reviewed and moved to the strongest home that could hold it. A hook or check holds what must always or never happen. The owning repository's guide holds a fact an edit cannot avoid. A skill holds a procedure for a moment.",
                 "The root sits above every project, so each one loads the same guide, skills and agents without copies. Claude Code and Codex read the same rules.",
             ],
-            evidence:
-                "The guide grew from 16 rules to 29, each with its reason in the commit that added it. 18 shared skills are available to every project, and each loads when its trigger comes up.",
         },
         {
             title: "Tests at the entry point, judged by mutation testing",
             body: [
                 "A test reaches a module the way its callers do. A guard has to name a real value that can reach it. Mutation testing plants small bugs and checks whether any test notices; it decides which tests and guards stay.",
                 "Mutation runs are slow, so they trail the merge. In the game they run once, after a module's rework, because one mutant of the large simulation crate took about 70 seconds to test.",
+                "On the C# platform, mutation scores across five test projects rose from 35–64% to 85–96%, and the production code got smaller.",
             ],
-            evidence:
-                "On the C# platform, five test projects went from 35–64% to 85–96%. Surviving mutants fell from 4,111 to 956, and the production code got smaller.",
         },
         {
             title: "Deep modules",
             body: [
                 "Code is grouped by what would be deleted together, and each module gets a narrow interface over real work. Moving code and narrowing its interface are separate passes, with the public surface counted before and after.",
                 "Where a mutant can be made unable to compile, that beats a test. Returning a domain type in place of a primitive does that.",
+                "One C# builder family went from 14 public types to 1.",
             ],
-            evidence:
-                "One C# builder family went from 14 public types and 43 members to 1 type and 3 members. Of 1,696 Rust mutants, 406 only swapped a primitive return for a constant; a domain type makes those impossible to write.",
         },
         {
             title: "Adversarial attack rounds",
@@ -60,8 +54,6 @@
                 "Pairs of attacker agents try to break a finished area without seeing each other or the builders' notes. Each ruling on a finding names the property it protects, and a fix lands only with a run on real data.",
                 "A property ruled on in three rounds is a regression that keeps recurring. Its upstream cause (missing data, missing vocabulary or a wrong property) is named before another fix. A property that broke twice gets a mechanical check that sweeps inputs.",
             ],
-            evidence:
-                "Before rulings were tagged by property, one property broke in all five rounds of a series and nobody saw it. A gate now refuses a round's pull request until the latest attack and mutation results hold for its commit.",
         },
         {
             title: "A message queue",
@@ -69,16 +61,14 @@
                 "Agents running in the background could not be messaged, and a question waited up to two hours for an hourly poll. A durable SQLite message queue replaced the polling: events, mail and a log per agent, which survive a container crash so a successor resumes from the log.",
                 "A question carries the agent's default answer, and the agent goes on with it. A permission prompt is denied at once with a hint to rewrite the command, so no agent sits waiting on a person.",
             ],
-            evidence: "Of 1,101 questions agents have asked, all but one has a recorded answer.",
         },
         {
             title: "A pipeline, not a queue",
             body: [
                 "Merges stopped waiting for me. Each parallel branch merges into an integration branch once the pre-merge suite passes for what it touched. The full regression run, attack rounds and mutation testing run once per batch, on the merged result.",
                 "A branch reruns only for a textual conflict, never because the integration branch moved. A red result is bisected to the branch that caused it, which repairs it while the others keep merging. One merge script checks that the commit it merges is the commit that was tested, and a hook refuses every other way to merge.",
+                "The game now merges about 39 pull requests a day, with under half a percent reverted.",
             ],
-            evidence:
-                "The game merged over 1,060 pull requests in 27 days, about 39 a day. About 5 were reverted, under half a percent, and about 25 more repaired a red integration branch.",
         },
         {
             title: "Admission control and ledgers",
@@ -86,17 +76,14 @@
                 "Builds moved to a RAM disk to spare the SSD. Every Rust build on the workstation draws from one machine-wide pool and starts only when CPU, memory and the RAM disk have room. A resource monitor checks usage against the subscription cap and answers GO, HOLD or STOP before a new agent starts.",
                 "A jobs ledger in PostgreSQL, shared by the workstation and a build server, records each job's peak memory, disk and CPU time. It admits and routes each job by the 90th percentile of its last 30 green runs. A friction ledger records the minutes agents lose to the machine, and why.",
             ],
-            evidence:
-                "About 17,800 builds went through the pool in 30 days. They waited about as long as they ran: the hardware was the limit, and builds queued for it instead of overloading the machine.",
         },
         {
             title: "An architecture pass after a feature works",
             body: [
                 "Agents on parallel branches optimize for making one change work, and the interfaces drift. A read-only architect agent reads each batch of merges and rules on every interface that grew. A tool counts each module's interface against a checked-in baseline, so growth shows in the pull request.",
                 "After a feature works, each module goes through four passes, one pull request each: deepen, state its invariants, shrink, then mutation-test. Deepening and shrinking must leave the deterministic simulation's state hashes unchanged. An invariant pass may change them, with each change explained.",
+                "The game's voxel module went from 34 public items to 1.",
             ],
-            evidence:
-                "In the game's voxel module, public items went from 34 to 1 and callers from 76 to 4. The simulation crate's public items went from 2,010 to 1,608, partly by moving code into new crates.",
         },
     ];
 
@@ -205,10 +192,6 @@
                         {#each stage.body as paragraph (paragraph)}
                             <p class="max-w-prose text-muted">{paragraph}</p>
                         {/each}
-                        <p class="max-w-prose rounded-sm bg-panel px-3 py-2 text-sm">
-                            <span class="font-mono text-xs tracking-wide text-good uppercase">Evidence</span>
-                            <span class="block pt-0.5">{stage.evidence}</span>
-                        </p>
                     </div>
                 </li>
             {/each}
