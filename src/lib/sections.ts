@@ -27,7 +27,7 @@ export const sections = [
         label: "Security and platform",
         eyebrow: "Security and platform",
         heading: "Security: running autonomous agents safely",
-        lead: "Agents run commands for hours with nobody watching. Keeping that safe is the architecture's job: a broker hands out one-hour tokens per operation, a message can never grant authority, and every change that crosses a trust boundary is reviewed.",
+        lead: "Agents run commands for hours with nobody watching. Keeping that safe is the architecture's job. A broker hands out one-hour tokens per operation, a message can never grant authority, and every change that crosses a trust boundary is reviewed.",
         summary: "Safe autonomous agents by architecture: a credential broker, tiers of trust and a reviewed boundary.",
     },
     {
@@ -67,7 +67,7 @@ export const sections = [
         label: "Web crawler",
         eyebrow: "Applied AI",
         heading: "A web crawler with a fast model in the loop",
-        lead: "Crawlers usually break on each site's quirks. This one lets a fast AI model judge what a page is showing, leaves the extraction to deterministic code, and stops at a bot check instead of trying to defeat it.",
+        lead: "Crawlers usually break on each site's quirks. This one lets a fast AI model judge what a page is showing, and leaves the extraction to deterministic code.",
         summary: "A fast model judges each page; deterministic code extracts the facts.",
     },
 ] as const satisfies readonly Section[];

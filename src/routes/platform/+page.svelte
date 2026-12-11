@@ -12,7 +12,7 @@
     import Note from "$lib/Note.svelte";
 
     const facts = [
-        { value: "73", label: "tools whose success has been proven downstream; 44 more are still to test" },
+        { value: "73", label: "tools whose success has been proven downstream" },
         { value: "143", label: "declared tools, each recording whether Microsoft documents what it relies on" },
         { value: "39.8% → 62.7%", label: "first-hit accuracy on held-out support cases, with the gain confirmed by a random control" },
         { value: "5", label: "identity tiers, none able to do everything" },
@@ -23,8 +23,8 @@
 
 <Summary>
     <p>
-        Microsoft Power Platform runs a large share of business software: Dataverse, the platform's database, holds
-        the data, and modules like Sales and Customer Service sit on top. My day job is building on it. This was a
+        Microsoft Power Platform runs a large share of business software. Its database, Dataverse, holds the data
+        for modules like Sales and Customer Service. My day job is building on it. This was a
         separate experiment in how far it can be pushed, for building and for automation alike.
     </p>
     <p>
@@ -36,7 +36,7 @@
         Around that, it covered how far the platform can be customized: controls inside its own forms, a dashboard inside its
         shell, a portal of my own outside it, and a mobile app over that portal. It connected Dataverse to Teams and
         SharePoint, so delivery work shows up where people already are. And it ran AI experiments on the CRM data, such as finding the right past resolution
-        for a new support case. All of it ran against trial and developer environments, not production.
+        for a new support case.
     </p>
 </Summary>
 
@@ -60,16 +60,14 @@
         <Points>
             <Point title="Every act through a gate">
                 Agents and the command line hold no credentials. A run asks the gate, which decides and records every
-                call; a separate process holds the credentials and runs the call, and cannot edit the record of what
-                ran. The run is a
-                durable workflow, so a step that fails or waits for approval resumes where it stopped.
+                call. A separate process holds the credentials and runs the call, and cannot edit the record of what
+                ran. The run is a durable workflow, so a step that fails or waits for approval resumes where it stopped.
             </Point>
             <Point title="Some calls report success and do nothing">
                 A minority of admin calls return success, may even read back correctly, and the change never reaches
-                what uses it. Which calls do that is a judgment no test can hold, so it is recorded as data: every
+                what uses it. Which calls do that is a judgment no test can hold, so it is recorded as data. Every
                 tool carries a reliability state, and proof means the consumer shows the change, not an HTTP 204. A
                 tool whose success may not be real must declare a verification step, or the catalog refuses to load.
-                Today 73 tools are proven, 44 still need testing and 18 are unrated.
             </Point>
             <Point title="Documented, or dated">
                 Each tool also states whether Microsoft documents the behaviour it relies on. 72 cite documentation;
@@ -90,13 +88,9 @@
                 them were built.
             </Point>
             <Point title="Build around the module">
-                A finding that became a rule: work inside Sales or Customer Service extends their tables and processes
+                Work inside Sales or Customer Service extends their tables and processes
                 and never rebuilds them, because whoever runs it already licenses those modules and Microsoft
                 maintains them.
-            </Point>
-            <Point title="What it took">
-                Getting a Customer Service environment at all took a trial: the case table cannot exist without the
-                module's licence.
             </Point>
         </Points>
     </section>
@@ -124,14 +118,14 @@
                 admin client, and the broad right to act as any user never sits on the API's own identity.
             </Point>
             <Point title="Default-deny reads">
-                Authorization is default-deny and never leaks a full table: a grant that cannot be scoped resolves to
-                "no rows", which means do not run the query at all. Power Pages permissions are honoured, not
-                rebuilt, by reading the site's real configuration and failing closed.
+                Authorization is default-deny. A grant that cannot be scoped resolves to no rows and the query never
+                runs, so a full table never leaks. Power Pages permissions are honoured by reading the site's real
+                configuration and failing closed.
             </Point>
             <Point title="Four Graph identities">
                 One registration holding every Microsoft Graph permission would have handed tenant-wide SharePoint
                 write to a meeting-transcript reader. The split gives Teams, read-only assessment, building and admin
-                their own registrations, and the building identity holds no tenant-wide site access: it is granted
+                their own registrations, and the building identity holds no tenant-wide site access. It is granted
                 each site it may touch, one at a time.
             </Point>
         </Points>
@@ -150,7 +144,7 @@
                 <tr>
                     <td>PCF controls</td>
                     <td>Custom controls inside the client's own forms; the grid is entity-agnostic</td>
-                    <td>A case grid on Customer Service was a binding task, not a rewrite</td>
+                    <td>A case grid on Customer Service took only a new binding</td>
                 </tr>
                 <tr>
                     <td>Embedded dashboard</td>
@@ -192,7 +186,7 @@
                 audience is its own registration, and everything else is an on-behalf-of exchange on the backend.
             </Point>
             <Point title="Meetings that can be read back">
-                A finding from the docs: Graph never transcribes a meeting created through the online-meeting API,
+                Graph never transcribes a meeting created through the online-meeting API,
                 only one booked as a calendar event. So meetings are booked as events, set to record, and their
                 transcripts read back into the engagement's record once they end.
             </Point>
@@ -225,16 +219,16 @@
                 Plain vector search found a case's own accepted resolution first 41.8% of the time and in the top ten
                 68.9% of the time.
             </Point>
-            <Point title="An honest negative">
-                As a hard filter, the same kind of signal hurt. Filtering candidates by model-extracted facets looked like a large gain, until an independent rebuild
-                ran a control: a random filter of the same pool size beat the facet filters at the first result. The
-                gain was the smaller pool, not the facets.
-            </Point>
             <Point title="A result that survived its control">
                 Boosting candidates that mention the same app as the new case took first-hit accuracy from 39.8% to
-                62.7% on held-out cases. The same boost on random candidates dropped it to 11.6%, so the gain is the
-                signal, not the ranking. Tuning on the evaluation set had inflated the first figure by 3.3 points, close
+                62.7% on held-out cases. The same boost on random candidates dropped it to 11.6%, so the gain comes
+                from the signal. Tuning on the evaluation set had inflated the first figure by 3.3 points, close
                 to the 3.7 an adversarial review predicted, so it was restated on held-out data.
+            </Point>
+            <Point title="An honest negative">
+                As a hard filter, the same kind of signal hurt. Filtering candidates by model-extracted facets looked
+                like a large gain until an independent rebuild ran a control. A random filter of the same pool size
+                beat the facet filters at the first result, so the gain came from the smaller pool.
             </Point>
             <Point title="Its limit">
                 That 62.7% is for a pool of about 640 cases, and accuracy falls about 5.8 points each time the pool
@@ -249,6 +243,6 @@
         </Points>
     </section>
     <Note>
-        Scale: about 207,000 lines of C# across the platform, its labs and their tooling.
+        The platform, its labs and their tooling are about 207,000 lines of C#.
     </Note>
 </Technical>

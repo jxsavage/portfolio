@@ -21,14 +21,14 @@
         {
             title: "A memory store",
             body: [
-                "Lessons lived as markdown notes, one per lesson, in a repository that committed itself after every session. My design rules started there: composition over inheritance, errors as values, immutable data.",
+                "Lessons lived as markdown notes, one per lesson, in a repository. My design rules started there, among them composition over inheritance, errors as values and immutable data.",
                 "The notes held knowledge but enforced nothing. A rule was only as good as an agent's reading of it.",
             ],
         },
         {
             title: "A shared root, with each rule where it can be enforced",
             body: [
-                "Every note was reviewed and moved to the strongest home that could hold it. A hook or check holds what must always or never happen. The owning repository's guide holds a fact an edit cannot avoid. A skill holds a procedure for a moment.",
+                "Every note was reviewed and moved to the place that could enforce it best. A hook or check holds what must always or never happen. The owning repository's guide holds a fact an edit cannot avoid. A skill holds a procedure for a moment.",
                 "The root sits above every project, so each one loads the same guide, skills and agents without copies. Claude Code and Codex read the same rules.",
             ],
         },
@@ -52,7 +52,7 @@
             title: "Adversarial attack rounds",
             body: [
                 "Pairs of attacker agents try to break a finished area without seeing each other or the builders' notes. Each ruling on a finding names the property it protects, and a fix lands only with a run on real data.",
-                "A property ruled on in three rounds is a regression that keeps recurring. Its upstream cause (missing data, missing vocabulary or a wrong property) is named before another fix. A property that broke twice gets a mechanical check that sweeps inputs.",
+                "A property that comes up in three rounds keeps regressing, so its root cause is named before another fix. A property that broke twice gets a mechanical check that sweeps inputs.",
             ],
         },
         {
@@ -63,11 +63,11 @@
             ],
         },
         {
-            title: "A pipeline, not a queue",
+            title: "A merge pipeline",
             body: [
                 "Merges stopped waiting for me. Each parallel branch merges into an integration branch once the pre-merge suite passes for what it touched. The full regression run, attack rounds and mutation testing run once per batch, on the merged result.",
                 "A branch reruns only for a textual conflict, never because the integration branch moved. A red result is bisected to the branch that caused it, which repairs it while the others keep merging. One merge script checks that the commit it merges is the commit that was tested, and a hook refuses every other way to merge.",
-                "The game now merges about 39 pull requests a day, with under half a percent reverted.",
+                "The game merges about 39 pull requests a day, with under half a percent reverted.",
             ],
         },
         {
@@ -131,17 +131,11 @@
             result: "About 18,000 minutes were recorded in 30 days. 57% was waiting for a build slot, which justified the build pool work.",
         },
         {
-            title: "Questions with a default answer",
-            problem: "An agent that stops to ask a question stops working.",
-            mechanism: "Every question carries the agent's default, and the agent continues on it. A hook flags any question left unanswered.",
-            result: "1,101 questions, all but one answered on record.",
-        },
-        {
             title: "Measuring what holds the GPU",
             problem: "One GPU, and many branches that need screenshots of the game to judge their work.",
             mechanism: "Each render run was measured: build type, inputs and how long it held the GPU.",
             result:
-                "Over 608 runs, a debug build held the GPU 99 s at the median against 37 s for release, and 11% of runs repeated identical inputs. Frames are now reused when the inputs match.",
+                "Over 608 runs, a debug build held the GPU 99 s at the median against 37 s for release, and 11% of runs repeated identical inputs. So frames are reused when the inputs match.",
         },
         {
             title: "Hang detection that calibrates itself",
@@ -161,9 +155,10 @@
         that, so I built the system they work in.
     </p>
     <p>
-        Agents write the code. I set the design, the rules and the gates. The system keeps its correctness in its
-        structure: every change merges through one gate that checks the exact commit that was tested, expensive
-        checks run once on the merged result, and a failure is traced back to the change that caused it.
+        Agents write the code. I set the design, the rules and the gates. Every change merges through one gate that
+        checks the exact commit that was tested, expensive checks run once on the merged result, and a failure is
+        traced back to the change that caused it. Because the checks live in the structure, nothing depends on an
+        agent remembering to be careful.
     </p>
     <p>
         In 27 days the game's repository merged over 1,060 pull requests, and fewer than 1 in 200 was reverted. The
@@ -198,7 +193,7 @@
         </ol>
         <Diagram
             name="pipeline"
-            caption="The pipeline today. Parallel branches pass their own pre-merge tests and merge through one script. The expensive checks run once, on the integration branch, and a red result is bisected to its branch."
+            caption="The merge pipeline. Parallel branches pass their own pre-merge tests and merge through one script. The expensive checks run once, on the integration branch, and a red result is bisected to its branch."
         />
     </section>
 
@@ -243,12 +238,6 @@
             <tr>
                 <td>Builds admitted by the pool</td><td class="num">~17,800 in 30 days</td><td
                     >Waited about as long as they ran, queued for room</td
-                >
-            </tr>
-            <tr><td>Agent questions</td><td class="num">1,101</td><td>All but one answered on record</td></tr>
-            <tr>
-                <td>Agent sessions</td><td class="num">7 coordinating</td><td
-                    >About 6,200 subagent transcripts beneath them</td
                 >
             </tr>
             <tr>

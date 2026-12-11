@@ -38,8 +38,8 @@
         One rule governs everything: whatever it sends the car is a standard read request. Nothing it can send could
         clear a code or change a setting, whether the sender is me, a script or an AI agent. That rule is held three
         ways, in the hardware, in code that refuses to compile anything else, and in a written argument that every
-        change to the sending path must pass in review. When a new board had to start transmitting, the rule was
-        moved and proved again before the board could be ordered.
+        change to the sending path must pass in review. When a new board had to start transmitting, the rule moved
+        into its firmware and was proved again.
     </p>
 </Summary>
 
@@ -52,7 +52,7 @@
 >
     <Diagram
         name="vehicle"
-        caption="Only the service reaches the car, and only with read requests. The app asks the service; the new board, once built, replaces the store-bought adapter under the same rule."
+        caption="Only the service reaches the car, and only with read requests. The app asks the service. The custom board is designed to replace the store-bought adapter under the same rule."
     />
 
     <section aria-labelledby="property" class="flex flex-col gap-5">
@@ -74,11 +74,11 @@
             </Point>
             <Point title="In a written argument, enforced by review">
                 One document states the property and argues why it holds. A change to the transmit path merges only
-                after a reviewer briefed with that document alone posts a stamped review.
+                after a reviewer, briefed with that document alone, approves it.
             </Point>
             <Point title="Each layer's limit, stated">
-                An attack round found transmit calls the ban list had missed. They were added, and the document now
-                says so plainly: "The list is a backstop, not a proof." The stamped review is what catches the next
+                An attack round found transmit calls the ban list had missed. They were added, and the document
+                states that the ban list is only a backstop. Review of the transmit path is what catches the next
                 one.
             </Point>
             <Point title="Checked exhaustively">
@@ -93,7 +93,7 @@
             id="revision"
             eyebrow="When the requirement changed"
             heading="The guarantee moved, and was proved again"
-            lead="Revision A was a listen-only logger: its transmit pins went nowhere, so the guarantee was in the copper. Revision B replaces the store-bought adapter, so it has to send read requests, and the guarantee had to move into the firmware."
+            lead="Revision A was a listen-only logger whose transmit pins went nowhere, so the guarantee was in the copper. Revision B replaces the store-bought adapter, so it has to send read requests, and the guarantee had to move into the firmware."
         />
         <Points>
             <Point title="Rejected: keep the store-bought adapter">
@@ -104,13 +104,13 @@
                 No read request needs more than one frame, and a multi-frame type would be the one type able to carry
                 an arbitrary payload. So it was never built.
             </Point>
-            <Point title="Attacked before it could be ordered">
-                The board and firmware went through round after round of attack, with about 96 ruled findings in the
-                hardware's history. The board stays unordered until I sign it off.
+            <Point title="Attacked before ordering">
+                The board and firmware went through round after round of attack, with about 96 findings ruled on
+                across the hardware's history.
             </Point>
-            <Point title="Open items, listed">
+            <Point title="A limit, stated">
                 With the chip's factory settings, anything with root on the tablet could reflash the board over USB.
-                It is written down as what the firmware cannot hold, for sign-off before the board goes in a car.
+                The design records this as something the firmware cannot hold.
             </Point>
         </Points>
     </section>
@@ -141,8 +141,7 @@
             <Point title="Unplug-safe storage">
                 An unplug cuts power in about 0.2 ms, too fast for a file system to finish a write. So the board's log
                 is a ring of checksummed records with no file system, and a test cuts power at every byte of every
-                write, 8,192 times, without reading back a corrupt record. The test uses a simulated card; the limit
-                is stated.
+                write, 8,192 times, without reading back a corrupt record. The test uses a simulated card.
             </Point>
             <Point title="Nothing deleted">
                 Every line sent to the adapter and every answer is stored verbatim on the tablet, append-only, so any
@@ -222,18 +221,19 @@
         />
         <Points>
             <Point title="The monitor runs and fails">
-                Every supported readiness monitor was complete, EGR included, so the car's self-test was running and
-                failing, not stuck waiting to run.
+                Every supported readiness monitor was complete, EGR included, so the car's self-test had run and was
+                failing.
             </Point>
             <Point title="One bank running lean">
                 At warm idle, bank 1's long-term fuel trim read +10.2% against bank 2's +3.1%. The gap of about 6 to 7
-                points at idle faded to nothing by about 2,500 rpm: unmetered air reaching one side of the engine.
+                points at idle faded to nothing by about 2,500 rpm, which indicates unmetered air reaching one side of the
+                engine.
             </Point>
         </Points>
     </section>
 
     <Note>
-        Scale: about 25,900 lines of Rust in the service and firmware and 4,400 lines of Kotlin in the app. The app
+        The service and firmware are about 25,900 lines of Rust, and the app is 4,400 lines of Kotlin. The app
         screens show demo data. The bank-to-bank difference was first measured with a laptop logger in August, and
         the tablet confirmed it in December.
     </Note>

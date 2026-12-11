@@ -31,7 +31,8 @@
     </p>
     <p>
         There is no server deciding what happened. Every player's machine runs the whole simulation from the same
-        inputs, so the machines must agree bit for bit on every tick for the whole game. That one requirement shapes
+        inputs, so network traffic stays tiny however big the world grows, and there is no state to forge. The price
+        is that the machines must agree bit for bit on every tick for the whole game. That one requirement shapes
         the codebase: what arithmetic is allowed, which data structures, how modules are cut and what is checked
         before a change ships.
     </p>
@@ -70,8 +71,8 @@
                 Floating-point results can differ between CPUs and compilers, so simulation state is fixed point.
                 Three review rounds found floats a source check cannot see: inside macros, in included files and in
                 standard-library helpers. So the guarantee is a scan of the simulation's compiled machine code for any
-                float instruction. It caught one in the standard library itself: removing duplicates from a list of
-                whole numbers compiled to a float instruction, and that method is now banned in the simulation.
+                float instruction. It caught one in the standard library itself. Removing duplicates from a list of
+                whole numbers compiled to a float instruction, so that method is banned in the simulation.
             </Point>
             <Point title="Rules the linter holds">
                 The linter bans hash maps and hash sets from the code, because their iteration order changes between
@@ -79,8 +80,8 @@
                 number generators, and runs on a fixed tick.
             </Point>
             <Point title="Where the scan runs">
-                The float scan runs in the full test run after merge, not on each branch before it. Scanning every
-                branch would cost about 2.5 minutes each. The full run catches a float within the hour, and fixing it
+                The float scan runs once in the full test run after merge, because scanning every branch before merge
+                would cost about 2.5 minutes each. The full run catches a float within the hour, and fixing it
                 forward costs less.
             </Point>
         </Points>
@@ -102,7 +103,7 @@
             <Point title="Bots that try to break it">
                 Bots play at random through hundreds of runs. On every tick they check the game's rules and compare
                 against a second copy of the simulation. At random ticks they save, reload and check that nothing
-                drifted. One overnight run: 126 games, 3.78 million ticks, 7,355 save-and-reloads, 0 hash mismatches.
+                drifted. One overnight run played 126 games over 3.78 million ticks, with 7,355 save-and-reloads and 0 hash mismatches.
             </Point>
             <Point title="Hostile input refused">
                 A crafted save, or a crafted world sent to a joiner, could hold a chunk of about 263 KB that passed the
@@ -137,7 +138,7 @@
                 Growth elsewhere must carry a stated reason in the pull request. 11 modules are held this way.
             </Point>
             <Point title="What erosion looks like">
-                Before a deepening pass, two modules' interfaces had eroded as features landed: the world's chunk
+                Before a deepening pass, two modules' interfaces had eroded as features landed. The world's chunk
                 module went from 111 public items to 133. A review round then found a rule about where bodies can stand that only one of
                 the four code paths changing the ground enforced. That is the defect a wide interface invites.
             </Point>
@@ -187,7 +188,7 @@
 
 
     <Note>
-        On the integration branch today: 38 crates, about 460,000 lines of Rust and about 3,170 tests. Every number
-        above is from the pull request or test run that produced it.
+        The game is 38 crates, about 460,000 lines of Rust and about 3,170 tests. Every number above is from the pull
+        request or test run that produced it.
     </Note>
 </Technical>
