@@ -134,7 +134,6 @@
                 around: the framework calls each computation with data already cut to its date. Its prototype passed
                 23 cases of code that must not compile.
             </Point>
-            <Point title="In production">The lake builds in production every night.</Point>
         </Points>
     </section>
 

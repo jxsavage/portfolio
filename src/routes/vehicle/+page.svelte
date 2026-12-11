@@ -229,11 +229,6 @@
                 At warm idle, bank 1's long-term fuel trim read +10.2% against bank 2's +3.1%. The gap of about 6 to 7
                 points at idle faded to nothing by about 2,500 rpm: unmetered air reaching one side of the engine.
             </Point>
-            <Point title="Where it stands">
-                The next shop got a specific list to test: the intake and the EGR vacuum supply, the EGR passage and
-                the bank-1 exhaust manifold. That shop referred the car to a more advanced one, so the fix is not yet
-                proven.
-            </Point>
         </Points>
     </section>
 

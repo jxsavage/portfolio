@@ -119,10 +119,6 @@
                 Mutation testing found gaps in the broker's own tests: the token reuse window, the signing token's
                 lifetime and git's store and erase calls. They were closed before the first install.
             </Point>
-            <Point title="Admin work, for now">
-                Settings, rulesets, workflow files and secrets belong to a locked tier that will need an unlock with a
-                hardware key. It is designed and not yet built, so that work is done by hand with my own login.
-            </Point>
         </Points>
     </section>
 
