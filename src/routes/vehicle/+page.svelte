@@ -16,7 +16,7 @@
     const facts = [
         { value: "~66,000", label: "requests the service can build, and every one is checked against the read-only rules" },
         { value: "0", label: "readings the tablet ever deletes or overwrites" },
-        { value: "4", label: "shops that couldn't fix a fault the app helped diagnose" },
+        { value: "4", label: "shops replaced parts without fixing the fault the app narrowed down" },
     ];
 </script>
 
