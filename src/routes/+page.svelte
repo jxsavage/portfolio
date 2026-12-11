@@ -17,7 +17,7 @@
         "/platform":
             "Some admin calls report success without taking effect, so each tool records whether its success has been proven downstream. 73 tools are proven.",
         "/crawler":
-            "A model judges what a page is showing, and deterministic code extracts the facts. It never tries to get past a bot check.",
+            "A model judges what a page is showing, and deterministic code extracts the facts, so a misjudged page cannot put a wrong value into the data.",
     };
 
     const chips = [

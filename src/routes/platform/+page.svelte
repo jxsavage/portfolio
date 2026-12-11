@@ -36,7 +36,7 @@
         Around that, it covered how far the platform can be customized: controls inside its own forms, a dashboard inside its
         shell, a portal of my own outside it, and a mobile app over that portal. It connected Dataverse to Teams and
         SharePoint, so delivery work shows up where people already are. And it ran AI experiments on the CRM data, such as finding the right past resolution
-        for a new support case. All of it ran against trial and developer environments.
+        for a new support case.
     </p>
 </Summary>
 

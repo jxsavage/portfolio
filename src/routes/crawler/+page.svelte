@@ -13,8 +13,6 @@
 
     const facts = [
         { value: "8", label: "page states the model chooses from; it writes no text, so it can't invent a fact" },
-        { value: "0", label: "bot checks it tries to defeat; a check stops the crawl, and a person decides" },
-        { value: "3", label: "refusals from a site within two weeks, and the crawler stops visiting it for good" },
         { value: "~$0.0013", label: "in model calls for a run through a ten-stage route in a web app" },
     ];
 </script>
@@ -35,16 +33,14 @@
         but it can't put a wrong value into the data.
     </p>
     <p>
-        It is also built to stop. When a site asks whether a visitor is human, the crawler hands the tab to a person
-        and never tries to get past the check. A site that refuses it three times in two weeks is dropped, and only a
-        person can bring it back.
+        It paces itself per site and stops when a site says no.
     </p>
 </Summary>
 
 <KeyFacts {facts} />
 
 <Technical
-    lead="How the model and the code split the work, where the model was wrong and what fixed it, how the crawler stops, how remembered routes cut the model's cost, and the browser underneath."
+    lead="How the model and the code split the work, where the model was wrong and what fixed it, how remembered routes cut the model's cost, and the browser underneath."
 >
 
 <Diagram
@@ -116,29 +112,6 @@
             In early runs through a web app, every stall was a bug in the code around the model, such as a success
             check that tested the wrong address. The model kept reporting that it was stuck, at 0.75 to 0.81, and
             never claimed success.
-        </Point>
-    </Points>
-</section>
-
-<section aria-labelledby="stop" class="flex flex-col gap-5">
-    <SubHead
-        id="stop"
-        eyebrow="How it fails"
-        heading="It stops, and a person decides"
-        lead="Collection follows two rules. It stays legal, which means public pages only, no login and a hard stop on an explicit block. It stays gentle, paced so a site never has cause to block it."
-    />
-    <Points>
-        <Point title="No bot check defeated">
-            A bot check that outlasts the wait brings the tab forward and tells a person once. The automation never
-            touches the challenge. A person answers it, and the record says a person passed it.
-        </Point>
-        <Point title="Three refusals, then stop">
-            A refusal or a request to slow down is waited out. The third inside two weeks blocks the site
-            permanently, and a block means stop, never bypass. Only a person can clear it, and the reason is recorded.
-        </Point>
-        <Point title="Fails closed">
-            Each site gets a paced, jittered gap between requests and a daily budget. A corrupt record of a site's
-            state stops the run rather than reading as open.
         </Point>
     </Points>
 </section>

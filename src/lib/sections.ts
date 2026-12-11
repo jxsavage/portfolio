@@ -67,7 +67,7 @@ export const sections = [
         label: "Web crawler",
         eyebrow: "Applied AI",
         heading: "A web crawler with a fast model in the loop",
-        lead: "Crawlers usually break on each site's quirks. This one lets a fast AI model judge what a page is showing, leaves the extraction to deterministic code, and stops at a bot check instead of trying to defeat it.",
+        lead: "Crawlers usually break on each site's quirks. This one lets a fast AI model judge what a page is showing, and leaves the extraction to deterministic code.",
         summary: "A fast model judges each page; deterministic code extracts the facts.",
     },
 ] as const satisfies readonly Section[];
