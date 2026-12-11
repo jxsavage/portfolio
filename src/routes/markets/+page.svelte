@@ -12,10 +12,9 @@
     import Note from "$lib/Note.svelte";
 
     const facts = [
-        { value: "0", label: "differences across 162 tables and 570 million rows when a build is rebuilt from scratch" },
-        { value: "78", label: "programs that must fail to compile, one of them treating a missing value as zero" },
-        { value: "255", label: "audit findings confirmed by a reproduction and two reviewers; 159 more refuted" },
-        { value: "0.997", label: "daily correlation with Kenneth French's market factor, rebuilt without CRSP; size, momentum and reversal all above 0.979" },
+        { value: "0", label: "differences across 570 million rows when the lake is rebuilt from scratch" },
+        { value: "0.997", label: "daily correlation with Kenneth French's market factor, rebuilt without CRSP" },
+        { value: "255", label: "data problems an audit confirmed in the old warehouse" },
     ];
 </script>
 
@@ -23,36 +22,35 @@
 
 <Summary>
     <p>
-        A market-research system is only as good as the data under it. Mine started on a conventional warehouse: SQL
-        models in dbt over PostgreSQL, turning about ten years of public filings, prices and market data into tables.
+        A market-research system is only as good as the data under it. Mine started on a conventional warehouse, with
+        SQL models in dbt over PostgreSQL turning about ten years of public filings, prices and market data into
+        tables.
     </p>
     <p>
-        The danger in a warehouse like that is a number that looks right and is wrong. When one
-        short-selling feed went down, the warehouse stored its missing days as zeros, so research saw short selling
-        stop. 146,158 filings were dated before they were public, so backtests traded on news nobody had yet. An audit
-        confirmed 255 problems like these. Each broke a rule the data should always obey, and SQL had no way to
-        state those rules, only to hope every query followed them.
+        The danger in a warehouse like that is a number that looks right and is wrong. When one short-selling feed
+        went down, the warehouse stored its missing days as zeros, so research saw short selling stop. More than
+        146,000 filings were dated before they were public, so backtests traded on news nobody had yet. An audit
+        confirmed 255 problems like these. Each one broke a rule the data should always obey, and SQL had no way to
+        state those rules. All it could do was hope every query followed them.
     </p>
     <p>
-        I rebuilt it as a typed data lake in Rust, where those rules live in the types and the compiler enforces
-        them. Five properties hold it. Missing data is a type, checked where data enters. Every value knows when it
-        became known. A rebuild gives the same bytes, and history only grows. Data that fits no known format is
-        refused, and the cost of refusing is named.
+        So I rebuilt it as a typed data lake in Rust, where those rules live in the types and the compiler enforces
+        them. Five properties hold it up. Missing data is its own type, checked where data comes in. Every value knows
+        when it became known. A rebuild produces the same bytes, and history only grows. Data that doesn't fit a known
+        format gets refused.
     </p>
     <p>
-        The fifth property is an outside answer key. The lake rebuilds Kenneth French's market, size, momentum and
-        short-term reversal factors from its own tables, without the CRSP and Compustat data he builds them from. Its
-        market factor matches his at 0.997 daily correlation, with size, momentum and reversal between 0.979 and
-        0.987. The pass margin was set before the first run. Matching an independent
-        reference built from different sources is the strongest single check that the data underneath is right.
+        The fifth is an outside answer key. The lake rebuilds Kenneth French's market, size, momentum and short-term
+        reversal factors from its own tables, without the CRSP and Compustat data he builds them from. Its market
+        factor matches his at 0.997 daily correlation, and the other three all land above 0.979. I set the pass margin
+        before the first run. Matching an independent benchmark built from different sources is the strongest single
+        check that the data underneath is right.
     </p>
 </Summary>
 
 <KeyFacts {facts} />
 
-<Technical
-    lead="Why the warehouse was replaced, then the design in five properties, the check that enforces it and what happened when it was tested. Then how it fails."
->
+<Technical lead="Why I replaced the warehouse, the design in five properties, and how it fails.">
     <Diagram
         name="lake"
         caption="The raw files stay the same. In the lake, every value carries its meaning and the time it became known, and every build is checked by rebuilding it."
@@ -63,18 +61,17 @@
             id="why"
             eyebrow="Why it changed"
             heading="A warehouse that looked fine"
-            lead="Raw files were loaded into PostgreSQL, and 237 SQL models refined them in two stages into the tables research read. The models ran and the numbers looked plausible. An audit then traced every value from the source bytes to a decision."
+            lead="Raw files went into PostgreSQL, and a stack of SQL models refined them into the tables research used. The models ran and the numbers looked plausible. Then I had an audit trace every value from the source bytes to a decision."
         />
         <Points>
             <Point title="The audit">
-                Each suspected bug needed a working reproduction and the agreement of two independent reviewers. 255
-                findings passed, 159 were refuted and 58 stayed disputed. Of the first 115 confirmed, 56 sat in the
-                warehouse's SQL.
+                Every suspected bug needed a working reproduction and the agreement of two independent reviewers. 255
+                findings passed, and about half of the first ones confirmed sat in the warehouse's own SQL.
             </Point>
             <Point title="Four classes">
                 The SQL findings fell into four classes, and a type could rule out each one: reading the future,
-                identity, absence and units. The first fix plan grouped 148 findings into 94 defects. 33 of those could
-                not be patched in SQL; fixing them meant changing what a column means.
+                identity, absence and units. About a third of the defects couldn't be patched in SQL at all, because
+                fixing them meant changing what a column means.
             </Point>
         </Points>
         <DataTable label="What the warehouse let through, by class">
@@ -83,29 +80,29 @@
                 <tr>
                     <td>Reading the future</td>
                     <td
-                        >SEC's feed shifts filing times by hours. 146,158 filings landed in a trading session before
-                        they were public.</td
+                        >SEC's feed shifts filing times by hours, so more than 146,000 filings landed in a trading
+                        session before they were public.</td
                     >
                     <td>Every value carries the time it became known, and a computation only sees what was known by its as-of date.</td>
                 </tr>
                 <tr>
                     <td>Identity</td>
                     <td
-                        >Identity was the ticker string, so a reused symbol joined two companies; share-class symbols
+                        >Identity was the ticker string, so a reused symbol joined two companies, and share-class symbols
                         written with a space stopped joining at all.</td
                     >
                     <td>Ticker, security and company are distinct types, converted only with a date.</td>
                 </tr>
                 <tr>
                     <td>Absence</td>
-                    <td>One source's outage days stored as 448,347 real zeros across 851 days.</td>
+                    <td>One source's outage days stored as hundreds of thousands of real zeros.</td>
                     <td>Measured, known-none and unknown are distinct states.</td>
                 </tr>
                 <tr>
                     <td>Units</td>
                     <td
-                        >32 securities carried market values a thousand times too large, which made each the biggest
-                        company in every sort.</td
+                        >A few dozen securities carried market values a thousand times too large, which made each one
+                        the biggest company in every sort.</td
                     >
                     <td>Currency and split basis live in the type, so mixing them is a compile error.</td>
                 </tr>
@@ -118,22 +115,22 @@
             id="decision"
             eyebrow="The decision"
             heading="Why typed Rust"
-            lead="Each of the four classes can be ruled out by a type, so the transforms moved from SQL to Rust, where they are tested in memory and mutation-tested."
+            lead="Each of the four classes can be ruled out by a type, so I moved the transforms from SQL to Rust, where they're tested in memory and mutation-tested."
         />
         <Points>
             <Point title="Why not better SQL">
                 SQL types can't carry what a value means, and SQL has no fast unit tests or mutation testing. Careful
-                review, query by query, is what had already failed.
+                review, query by query, is exactly what had already failed.
             </Point>
             <Point title="Why not a dataframe library">
-                A dataframe checks its columns only when the code runs. The lake uses one for reading files, behind a
-                single crate that transform code is not allowed to import.
+                A dataframe only checks its columns when the code runs. The lake still uses one to read files, behind a
+                single crate that transform code isn't allowed to import.
             </Point>
             <Point title="Picking the design">
-                I drafted three designs and had each reviewed independently. All three still let code read a future
-                value and compile, and one review proved it with a working program. The design I chose inverts
+                I drafted three designs and had each one reviewed independently. All three still let code read a future
+                value and compile, and one review proved it with a working program. The design I picked inverts
                 control, so the framework calls each computation with data already cut to its date. Its prototype passed
-                23 cases of code that must not compile.
+                every case of code that must not compile.
             </Point>
         </Points>
     </section>
@@ -143,7 +140,7 @@
             id="absence"
             eyebrow="1. Missing data"
             heading="Missing data is a type, checked where data enters"
-            lead="A value is measured, known to be none, or unknown. It is never a bare 0 or NULL. The type is defined once, in the core crate:"
+            lead="A value is measured, known to be none, or unknown. It's never a bare 0 or NULL. The type is defined once, in the core crate."
         />
         <pre class="code-block"><code>{`pub enum Reading<T> {
     Measured(T),
@@ -152,22 +149,21 @@
 }`}</code></pre>
         <Points>
             <Point title="What holds it">
-                A reading has no arithmetic and no default, so it cannot be summed, ranked or turned into a zero
-                without saying which case it is. 78 test programs must fail to compile. One of them defaults a source's
-                missing value with <code>unwrap_or(0)</code>, and it fails because there is no such method.
+                A reading has no arithmetic and no default, so you can't sum it, rank it or turn it into a zero without
+                saying which case it is. A suite of programs must fail to compile, and one of them tries to default a
+                missing value with <code>unwrap_or(0)</code>. It fails because there's no such method.
             </Point>
             <Point title="Where it came from">
-                One short-sale data source holds 448,347 readings across 851 days that are zero because the source was
-                down, beside real zeros. Stored as numbers they are indistinguishable.
+                One short-sale source is full of zeros that are zero only because the source was down, sitting right
+                beside real zeros. Stored as plain numbers, you can't tell them apart.
             </Point>
-            <Point title="The number">
-                In one mutation run, 281 of 365 planted bugs (77%) did not compile, because the lake's types have no
-                default value. The tests caught all 84 that did.
+            <Point title="Bugs that never compile">
+                In one mutation run, 77% of the planted bugs didn't even compile, because the lake's types have no
+                default value. The tests caught every one that did.
             </Point>
             <Point title="How far to trust a value">
-                Each value is graded. It is recorded (seen in a source file), expected (inferred by a stated rule), or
-                missing with a named cause. A reader, person or agent, can tell from the value alone how far to trust
-                it.
+                Each value is graded as recorded (seen in a source file), expected (inferred by a stated rule), or
+                missing with a named cause. A person or an agent can tell from the value alone how far to trust it.
             </Point>
         </Points>
     </section>
@@ -177,21 +173,17 @@
             id="asof"
             eyebrow="2. Point-in-time data"
             heading="Every value knows when it became known"
-            lead="Each value carries the time it became public. Instead of trusting each query to filter by date, the framework hands each computation a read-only view already cut to its as-of date, and calls it once per output row. A computation has no way to ask for the future."
+            lead="Each value carries the time it became public. Instead of trusting every query to filter by date, the framework hands each computation a read-only view already cut to its as-of date, one output row at a time. A computation has no way to ask for the future."
         />
         <Points>
             <Point title="Research can't get it wrong">
-                A research idea is a function the framework calls once per row, with only the data known at that
-                moment. It cannot do the join or the date cut wrong, because it never does them.
+                A research idea is just a function the framework calls once per row, with only the data known at that
+                moment. It can't get the join or the date cut wrong, because it never does them.
             </Point>
             <Point title="What holds it">
-                The look-ahead check builds a table twice from the same raw files: once from all of them, and once from
-                only the files fetched by an as-of date. A row the first build knew by that date that the second lacks
-                or holds differently fails. It passed on the full real data set.
-            </Point>
-            <Point title="What SQL let through">
-                SEC's feed shifts filing times by hours. The warehouse placed 146,158 filings in a trading session
-                before they were public, which leaks news into a backtest.
+                The look-ahead check builds a table twice from the same raw files, once from all of them and once from
+                only the files fetched by an as-of date. Any row the first build knew by that date that the second lacks
+                or holds differently fails the check. It passes on the full real data set.
             </Point>
         </Points>
     </section>
@@ -201,16 +193,16 @@
             id="rebuild"
             eyebrow="3. Reproducible builds"
             heading="Same inputs, same bytes, and history only grows"
-            lead="A build's ID is a hash of its inputs and code. A rebuild from scratch is compared byte for byte with the build it replaces. A new build that rewrites past rows without an explanation is refused."
+            lead="A build's ID is a hash of its inputs and code. A rebuild from scratch is compared byte for byte with the build it replaces, and a new build that rewrites past rows without an explanation is refused."
         />
         <Points>
-            <Point title="The number">
-                After a production fix, a rebuild from scratch was compared with the build before it. All 162 tables
-                and 569,962,788 rows matched, with 0 differences.
+            <Point title="Proven after a production fix">
+                After a production fix, I rebuilt from scratch and compared the result with the build before it. All of the
+                nearly 570 million rows matched, with zero differences.
             </Point>
             <Point title="No byte may move">
-                A memory change is accepted on the same proof. Switching the memory allocator cut peak memory from 56.2
-                GB to 35.3 GB, and all 43,746 output chunks were identical by checksum.
+                Performance changes are held to the same proof. Switching the memory allocator cut peak memory from 56
+                GB to 35 GB, and every output chunk came out identical by checksum.
             </Point>
         </Points>
     </section>
@@ -220,16 +212,16 @@
             id="refuse"
             eyebrow="4. Fail closed"
             heading="Data that fits no known format is refused"
-            lead="Each source has a parser per version of its file format. A file that fits none of them is refused, never coerced."
+            lead="Each source has a parser for each version of its file format. A file that fits none of them is refused, never coerced."
         />
         <Points>
-            <Point title="The number">
-                21% of document files, 63,531 of 302,305, were held back until their layout was understood, rather
-                than parsed by guess.
+            <Point title="Held until understood">
+                About a fifth of the document files were held back until their layout was understood, instead of being
+                parsed by guesswork.
             </Point>
             <Point title="The cost, named">
-                Refusing trades availability for correctness. A refusal holds every job downstream of it, and the next
-                section shows a night it did.
+                Refusing trades availability for correctness. A refusal holds every job downstream of it, and the
+                failures below include a night it did.
             </Point>
         </Points>
     </section>
@@ -239,7 +231,7 @@
             id="proof"
             eyebrow="5. An outside answer key"
             heading="Rebuilding a published benchmark from scratch"
-            lead="The lake rebuilds Kenneth French's daily factor returns from its own tables, without the CRSP and Compustat data he uses, and sets them beside his. I treat the comparison as a sanity check to observe and explain."
+            lead="The lake rebuilds Kenneth French's daily factor returns from its own tables, without the CRSP and Compustat data he uses, and sets them beside his. I treat the comparison as a sanity check, something to watch and explain."
         />
         <DataTable label="The lake's factors against French's, pinned run">
             <thead><tr><th>Factor</th><th>Daily correlation</th><th>Monthly correlation</th><th>Tracking error</th></tr></thead>
@@ -253,17 +245,16 @@
         </DataTable>
         <Points>
             <Point title="A margin set in advance">
-                The run is pinned, and the check fails when a pinned correlation falls more than 0.01 below its pin.
-                The margin was set before any number existed. A held-out period from October 2025 reports correlation
-                only, never a return level, so nothing is tuned toward it.
+                The run is pinned, and the check fails if a correlation drops more than 0.01 below its pin. I set that
+                margin before any number existed. A held-out period from October 2025 reports correlation only, never a
+                return level, so nothing gets tuned toward it.
             </Point>
             <Point title="What it found">
-                32 securities carried market values a thousand times too large. Before the fix, the size factor's
-                daily correlation was 0.737. After the fix and two related rulings it is 0.9795; the check does not
-                separate their effects.
+                It caught a few dozen securities carrying market values a thousand times too large. Before the fix, the
+                size factor's daily correlation was 0.737. After that fix and two related ones, it's 0.9795.
             </Point>
             <Point title="What it doesn't cover">
-                Value, profitability and investment factors need book equity, which the lake does not build.
+                Value, profitability and investment need book equity, which the lake doesn't build.
             </Point>
         </Points>
     </section>
@@ -273,23 +264,21 @@
             id="fails"
             eyebrow="How it fails"
             heading="Two failures, and what each one showed"
-            lead="A design that refuses rather than guesses fails loudly. The first held a night's build and was fixed with the output proven unchanged. The second failed silently, and showed a gap in the monitoring."
+            lead="A design that refuses instead of guessing fails loudly. The first failure held a night's build, and the fix was proven to leave the output unchanged. The second failed silently and exposed a gap in the monitoring."
         />
         <Points>
             <Point title="A refused zip">
-                The Federal Reserve shipped its exchange-rate package with the same four files in a different order.
-                The lake read that as an unknown format, refused it 16 times and held everything downstream for the
-                night. The fix compares the files as a set; an added, dropped or renamed file is still refused. All 24
-                orders give identical rows, and the step's whole output on the real file matched the old order's digest.
+                The Federal Reserve shipped its exchange-rate package with the same four files in a different order. The
+                lake read that as an unknown format, refused it, and held everything downstream for the night. The fix
+                compares the files as a set, so an added, dropped or renamed file is still refused. Every ordering gives
+                identical rows, and the step's output on the real file matched the old digest.
             </Point>
             <Point title="Six collectors went quiet">
                 Six data collectors had stopped fetching while every check stayed green. The watchdog checked that each
-                night's steps ran, never that each source was fresh.
+                night's steps ran, and never that each source was fresh.
             </Point>
         </Points>
     </section>
 
-    <Note>
-        The lake is 52 crates and about 371,000 lines of Rust, 52% of them tests.
-    </Note>
+    <Note>The lake is about 371,000 lines of Rust, about half of it tests.</Note>
 </Technical>

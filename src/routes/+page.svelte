@@ -5,19 +5,19 @@
 
     const guarantees: Record<Section["route"], string> = {
         "/agents":
-            "Every change merges through one gate that checks the exact commit that was tested. In 27 days the game merged over 1,060 pull requests, and fewer than 1 in 200 was reverted.",
+            "Every change goes through one merge gate that checks it is merging the commit that was tested. In 27 days the game merged over 1,060 pull requests, and fewer than 1 in 200 had to be reverted.",
         "/security":
-            "A broker hands agents a short-lived credential for each operation. No message an agent receives can grant it more authority.",
+            "Agents get a short-lived credential for each operation from a broker, and no message an agent receives can give it more authority.",
         "/markets":
-            "Missing data is a type, checked when it enters. A rebuild from scratch matched the old one on 162 tables and 570 million rows, with 0 differences.",
+            "Missing data is its own type, checked as it comes in. A rebuild from scratch matched the old build across 570 million rows with zero differences.",
         "/rustvale":
-            "Only inputs cross the network, and every player's simulation must match bit for bit. Bots played 3.78 million ticks with 7,355 save-and-reloads and 0 mismatches.",
+            "Only inputs cross the network, and every player's simulation has to match bit for bit. Bots played 3.78 million ticks without a single mismatch.",
         "/vehicle":
-            "Everything sent to the car is a read request, and that rule is held three ways. Below a proven 10 V of battery, nothing is sent.",
+            "Everything it sends the car is a read request, and that rule is held in the hardware, the compiler and code review.",
         "/platform":
-            "Some admin calls report success without taking effect, so each tool records whether its success has been proven downstream. 73 tools are proven.",
+            "Some admin calls report success without taking effect, so every tool tracks whether its success has been proven downstream.",
         "/crawler":
-            "A model judges what a page is showing, and deterministic code extracts the facts, so a misjudged page cannot put a wrong value into the data.",
+            "A model judges what a page is showing and deterministic code extracts the facts, so a misjudged page can't put a wrong value into the data.",
     };
 
     const chips = [
@@ -39,13 +39,13 @@
     <span class="eyebrow">Engineering portfolio · Building with AI agents</span>
     <h1 class="text-hero font-bold tracking-tight">{overview.heading}</h1>
     <p class="max-w-prose text-lg">
-        In each of these systems, correctness lives in the structure. A type, a check or a gate refuses the wrong
+        Across all of these systems, I put correctness in the structure. A type, a check or a gate refuses the wrong
         state, so nothing depends on someone remembering to be careful.
     </p>
     <p class="max-w-prose text-muted">
-        These systems are where years of building with AI have led, from code completion in Copilot to the
-        integrations I build at work and the agent system that now builds with me. AI coding agents working in
-        parallel wrote them. I set the design, the rules and the gates they work inside.
+        I've been building with AI for years, from code completion in Copilot to the integrations I build at work,
+        and these systems are where that led. AI coding agents working in parallel wrote the code. I designed the
+        systems and set the rules and the gates the agents work inside.
     </p>
     <p class="max-w-prose text-muted">
         Each page starts with a short summary for anyone, then the technical detail for engineers.
