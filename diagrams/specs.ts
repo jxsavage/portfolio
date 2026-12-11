@@ -3,7 +3,7 @@ import type { Diagram } from "./layout.ts";
 export const diagrams: readonly Diagram[] = [
     {
         name: "overview",
-        alt: "The owner briefs a coordinating agent, which runs agents in parallel workstreams. Their work reaches each system only through a merge gate. A workstation and a build server, a jobs ledger and a credential broker support them.",
+        alt: "I brief a coordinating agent, which runs agents in parallel workstreams. Their work reaches each system only through a merge gate. A workstation and a build server, a jobs ledger and a credential broker support them.",
         direction: "DOWN",
         nodes: [
             { id: "owner", title: "Owner", sub: "decisions, approvals", kind: "plain" },
@@ -105,7 +105,7 @@ export const diagrams: readonly Diagram[] = [
     },
     {
         name: "broker",
-        alt: "An agent with no GitHub credential names an operation to the broker over an encrypted connection pinned to a private certificate authority. The broker holds the GitHub App key, mints a one-hour token scoped to code, pull requests, issues, checks and merging, and returns it; it has no call that hands out a secret. Settings, rulesets, workflow files and secrets belong to a separate locked tier, and that work is done by hand with the owner's own login.",
+        alt: "An agent with no GitHub credential names an operation to the broker over an encrypted connection pinned to a private certificate authority. The broker holds the GitHub App key, mints a one-hour token scoped to code, pull requests, issues, checks and merging, and returns it; it has no call that hands out a secret. Settings, rulesets, workflow files and secrets belong to a separate locked tier, and I do that work by hand with my own login.",
         direction: "DOWN",
         nodes: [
             { id: "agent", title: "Agent", sub: "dev container,\nno GitHub credential", kind: "plain" },
@@ -166,7 +166,7 @@ export const diagrams: readonly Diagram[] = [
     },
     {
         name: "lake",
-        alt: "Before: raw files in PostgreSQL ran through 237 SQL models into validated and modeled tables, checked only by column tests at run time. After: the same raw files are exported and read by a parser per version of each source's file format, which refuses an unknown format. They become typed facts that carry when each value became known and whether it was recorded, expected or missing, then modeled tables with identity by date and units in the type, checked by look-ahead tests built twice, byte-for-byte rebuilds and a comparison with published factors.",
+        alt: "Before: raw files in PostgreSQL ran through SQL models into validated and modeled tables, checked only by column tests at run time. After: the same raw files are exported and read by a parser per version of each source's file format, which refuses an unknown format. They become typed facts that carry when each value became known and whether it was recorded, expected or missing, then modeled tables with identity by date and units in the type, checked by look-ahead tests built twice, byte-for-byte rebuilds and a comparison with published factors.",
         direction: "DOWN",
         nodes: [
             {
@@ -274,7 +274,7 @@ export const diagrams: readonly Diagram[] = [
     },
     {
         name: "platform",
-        alt: "Agents and the command line reach the platform only through the gate, which decides and records every act; a separate executor holds the credentials and runs 143 declared tools against Dataverse and Microsoft 365, each recording whether its success has been proven downstream. Dataverse with the Sales and Customer Service modules sits at the centre. Around it: PCF controls in the native form, an embedded dashboard, an owned portal and a mobile shell over it, a Teams tab with meetings and SharePoint files through scoped Graph identities, and a retrieval lab over support cases.",
+        alt: "Agents and the command line reach the platform only through the gate, which decides and records every act; a separate executor holds the credentials and runs declared tools against Dataverse and Microsoft 365, each recording whether its success has been proven downstream. Dataverse with the Sales and Customer Service modules sits at the centre. Around it: PCF controls in the native form, an embedded dashboard, an owned portal and a mobile shell over it, a Teams tab with meetings and SharePoint files through scoped Graph identities, and a retrieval lab over support cases.",
         direction: "DOWN",
         nodes: [
             { id: "cli", title: "Command line and agents", sub: "no credentials", kind: "plain" },
