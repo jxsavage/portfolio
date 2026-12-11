@@ -13,7 +13,7 @@
 
     const facts = [
         { value: "8", label: "page states the model chooses from; it writes no text, so it can't invent a fact" },
-        { value: "0", label: "bot checks it tries to defeat: a check stops the crawl, and a person decides" },
+        { value: "0", label: "bot checks it tries to defeat; a check stops the crawl, and a person decides" },
         { value: "3", label: "refusals from a site within two weeks, and the crawler stops visiting it for good" },
         { value: "~$0.0013", label: "in model calls for a run through a ten-stage route in a web app" },
     ];
@@ -125,12 +125,12 @@
         id="stop"
         eyebrow="How it fails"
         heading="It stops, and a person decides"
-        lead="Collection stands on two rules: it is legal, which means public pages, no login, and a hard stop on an explicit block, and it is gentle, paced so a site never has cause to block it."
+        lead="Collection follows two rules. It stays legal, which means public pages only, no login and a hard stop on an explicit block. It stays gentle, paced so a site never has cause to block it."
     />
     <Points>
         <Point title="No bot check defeated">
             A bot check that outlasts the wait brings the tab forward and tells a person once. The automation never
-            touches the challenge: a person answers it, and the record says a person passed it.
+            touches the challenge. A person answers it, and the record says a person passed it.
         </Point>
         <Point title="Three refusals, then stop">
             A refusal or a request to slow down is waited out. The third inside two weeks blocks the site
@@ -196,7 +196,7 @@
 </section>
 
 <Note>
-    Scale: about 9,600 lines of TypeScript on Deno across the crawler and the browser bridge. The decision model is
+    The crawler and the browser bridge are about 9,600 lines of TypeScript on Deno. The decision model is
     a third-party hosted model; the crawler, its states, memory and bridge are mine.
 </Note>
 </Technical>

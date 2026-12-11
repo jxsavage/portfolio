@@ -27,7 +27,7 @@ export const sections = [
         label: "Security and platform",
         eyebrow: "Security and platform",
         heading: "Security: running autonomous agents safely",
-        lead: "Agents run commands for hours with nobody watching. Keeping that safe is the architecture's job: a broker hands out one-hour tokens per operation, a message can never grant authority, and every change that crosses a trust boundary is reviewed.",
+        lead: "Agents run commands for hours with nobody watching. Keeping that safe is the architecture's job. A broker hands out one-hour tokens per operation, a message can never grant authority, and every change that crosses a trust boundary is reviewed.",
         summary: "Safe autonomous agents by architecture: a credential broker, tiers of trust and a reviewed boundary.",
     },
     {

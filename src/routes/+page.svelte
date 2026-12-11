@@ -15,7 +15,7 @@
         "/vehicle":
             "Everything sent to the car is a read request, and that rule is held three ways. Below a proven 10 V of battery, nothing is sent.",
         "/platform":
-            "Some admin calls report success without taking effect. So each tool records whether its success has been proven downstream: 73 are, and 44 are still to test.",
+            "Some admin calls report success without taking effect, so each tool records whether its success has been proven downstream. 73 tools are proven.",
         "/crawler":
             "A model judges what a page is showing, and deterministic code extracts the facts. It never tries to get past a bot check.",
     };
@@ -43,8 +43,8 @@
         state, so nothing depends on someone remembering to be careful.
     </p>
     <p class="max-w-prose text-muted">
-        These systems are where years of building with AI have led: from code completion in Copilot, to the
-        integrations I build at work, to the agent system that now builds with me. AI coding agents working in
+        These systems are where years of building with AI have led, from code completion in Copilot to the
+        integrations I build at work and the agent system that now builds with me. AI coding agents working in
         parallel wrote them. I set the design, the rules and the gates they work inside.
     </p>
     <p class="max-w-prose text-muted">

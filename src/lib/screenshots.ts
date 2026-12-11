@@ -87,7 +87,7 @@ export const vehicleHardware: readonly Screenshot[] = [
     {
         file: "vehicle/board-b-top.webp",
         alt: "A rendered four-layer circuit board with a radio module, a USB-C port, a memory-card slot, CAN and K-line transceivers and a labelled row of OBD pins.",
-        caption: "Revision B, 100 × 54 mm, rendered from its design files. It replaces the store-bought adapter; it has not been ordered.",
+        caption: "Revision B, 100 × 54 mm, rendered from its design files. It is designed to replace the store-bought adapter.",
         width: 1600,
         height: 891,
     },

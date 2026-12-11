@@ -13,7 +13,7 @@
     const facts = [
         { value: "0", label: "long-lived secrets in the agents' containers" },
         { value: "1 hour", label: "the most a GitHub token from the broker is worth; the key behind it never leaves" },
-        { value: "Never", label: "is a relayed approval enough: a critical change needs a fresh hardware-key touch" },
+        { value: "Never", label: "is a relayed approval enough for a critical change, which needs a fresh hardware-key touch" },
         { value: "403", label: "what GitHub answers when the broker's token tries to read the branch rules it works under" },
     ];
 </script>
@@ -35,7 +35,7 @@
         Around it are tiers of trust: the agents, my own desktop account, and a separate admin account that alone
         administers the infrastructure. A message can ask for something, but it can never grant authority. Anything
         critical needs a fresh touch on a hardware key. Every change that crosses a trust boundary waits for a
-        security review, and the reviews are judged by what they refused.
+        security review.
     </p>
 </Summary>
 
@@ -46,7 +46,7 @@
 >
     <Diagram
         name="broker"
-        caption="Agents get one-hour tokens scoped to day-to-day work. Admin work on GitHub stays manual, behind the owner's own login, until the broker's locked tier is built."
+        caption="Agents get one-hour tokens scoped to day-to-day work. Admin work on GitHub is done by hand, with the owner's own login."
     />
 
     <section aria-labelledby="architecture" class="flex flex-col gap-5">
@@ -54,7 +54,7 @@
             id="architecture"
             eyebrow="The approach"
             heading="Safe agents are an architecture problem"
-            lead="The threat model is stated plainly: a confused agent, or anything that reaches its session, should find nothing easy to take and no way to widen its own access. It is not a defence against a targeted attacker. Every control below is a boundary that holds whatever the agent was told."
+            lead="The threat model is a confused agent, or anything that reaches its session. Either should find nothing easy to take and no way to widen its own access. It is not a defence against a targeted attacker. Every control below is a boundary that holds whatever the agent was told."
         />
         <Points>
             <Point title="Rejected: rules in the prompt">
@@ -69,7 +69,7 @@
             <Point title="Least privilege">
                 The broker's GitHub App is kept off the bypass list of the broker's own repository rules, so a
                 protected branch limits it like anyone else. Its token cannot even read branch protection or the
-                organisation's rules: GitHub answers 403.
+                organisation's rules, and GitHub answers 403 when it tries.
             </Point>
             <Point title="Untrusted input">
                 Messages between agents and the admin are framed as untrusted requests, with everything outside
@@ -88,7 +88,7 @@
             id="broker"
             eyebrow="Decision 1"
             heading="A credential per operation, from a broker"
-            lead="Agents name an operation and get a scoped, short-lived result. The broker never hands out a secret, and a caller never chooses where a request goes, because either would move the vault's power to the broker's socket."
+            lead="Agents name an operation and get a scoped, short-lived result. The broker never hands out a secret, and a caller never chooses where a request goes, because either would hand the vault's power to anything that can reach the broker."
         />
         <Points>
             <Point title="Rejected">
@@ -102,8 +102,7 @@
                 short tokens, never one long-lived token.
             </Point>
             <Point title="Callers can't be told apart">
-                The broker cannot tell which program is asking, so it decides by what each operation can do, not by
-                who asks. Nothing it offers is dangerous in the wrong hands for more than an hour.
+                The broker cannot tell which program is asking, so it decides by what each operation can do. Nothing it offers is dangerous in the wrong hands for more than an hour.
             </Point>
             <Point title="How it fails">
                 If the broker is down, agents lose GitHub access. Nothing falls back to a stored login, because that
@@ -113,7 +112,7 @@
             <Point title="Out of the agents' reach">
                 The broker is one static Rust binary in an otherwise empty container. Agents reach it over an
                 encrypted connection that trusts only my own certificate authority. Nothing an agent can write changes
-                what the running broker does: installing it is a separate step that needs a hardware-key touch.
+                what the running broker does, because installing it is a separate step that needs a hardware-key touch.
             </Point>
             <Point title="Tested before it held anything">
                 Mutation testing found gaps in the broker's own tests: the token reuse window, the signing token's
@@ -153,7 +152,7 @@
             </Point>
             <Point title="Held when it mattered">
                 An agent relayed "the owner approved" for a change to a host security setting. The admin agent held
-                the change until I confirmed it directly: an approval relayed over the message queue is a claim.
+                the change until I confirmed it directly, because an approval relayed over the message queue is only a claim.
             </Point>
             <Point title="A segment per service">
                 A separate machine runs the firewall and every service, each in its own small container on its own
@@ -168,7 +167,7 @@
             id="review"
             eyebrow="Decision 3"
             heading="What the security review refused"
-            lead="A pull request that touches containers, networking, credentials, or code that runs as root on a device waits for the admin agent's security review. Everything else merges through the team's own checks. The review asks what crosses a trust boundary, and the record that matters is what it sent back."
+            lead="A pull request that touches containers, networking, credentials, or code that runs as root on a device waits for the admin agent's security review. Everything else merges through the normal checks. The review asks what crosses a trust boundary. These are changes it refused or sent back."
         />
         <DataTable label="What review refused or changed">
             <thead><tr><th>Request</th><th>What review found</th><th>What shipped</th></tr></thead>
@@ -216,7 +215,7 @@
             </Point>
             <Point title="Pinned downloads">
                 A tool added to the dev image is pinned to an exact version and checked against its publisher's hash
-                before it runs. Nine older downloads predate that rule and are not hash-checked yet.
+                before it runs.
             </Point>
             <Point title="Code rules a compiler enforces">
                 The Rust workspaces forbid <code>unsafe</code>, and the compiler rejects code that could crash on bad

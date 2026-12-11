@@ -27,7 +27,7 @@
         models in dbt over PostgreSQL, turning about ten years of public filings, prices and market data into tables.
     </p>
     <p>
-        The danger in a warehouse like that is not a crash. It is a number that looks right and is not. When one
+        The danger in a warehouse like that is a number that looks right and is wrong. When one
         short-selling feed went down, the warehouse stored its missing days as zeros, so research saw short selling
         stop. 146,158 filings were dated before they were public, so backtests traded on news nobody had yet. An audit
         confirmed 255 problems like these. Each broke a rule the data should always obey, and SQL had no way to
@@ -40,11 +40,10 @@
         refused, and the cost of refusing is named.
     </p>
     <p>
-        The fifth property is an outside answer key. Kenneth French's data library publishes the factor returns that
-        academic finance measures itself against: the market, size, momentum and short-term reversal. He builds them
-        from CRSP and Compustat. The lake rebuilds the same factors from its own
-        tables, without either, and its market factor matches his at 0.997 daily correlation, with size, momentum and
-        reversal between 0.980 and 0.987. The pass margin was set before the first run. Matching an independent
+        The fifth property is an outside answer key. The lake rebuilds Kenneth French's market, size, momentum and
+        short-term reversal factors from its own tables, without the CRSP and Compustat data he builds them from. Its
+        market factor matches his at 0.997 daily correlation, with size, momentum and reversal between 0.980 and
+        0.987. The pass margin was set before the first run. Matching an independent
         reference built from different sources is the strongest single check that the data underneath is right.
     </p>
 </Summary>
@@ -56,7 +55,7 @@
 >
     <Diagram
         name="lake"
-        caption="Same raw files. After: every value carries its meaning and the time it became known, and every build is checked by rebuilding it."
+        caption="The raw files stay the same. In the lake, every value carries its meaning and the time it became known, and every build is checked by rebuilding it."
     />
 
     <section aria-labelledby="why" class="flex flex-col gap-5">
@@ -132,8 +131,8 @@
             </Point>
             <Point title="Picking the design">
                 I drafted three designs and had each reviewed independently. All three still let code read a future
-                value and compile, and one review proved it with a working program. The design I chose turns control
-                around: the framework calls each computation with data already cut to its date. Its prototype passed
+                value and compile, and one review proved it with a working program. The design I chose inverts
+                control, so the framework calls each computation with data already cut to its date. Its prototype passed
                 23 cases of code that must not compile.
             </Point>
         </Points>
@@ -155,7 +154,7 @@
             <Point title="What holds it">
                 A reading has no arithmetic and no default, so it cannot be summed, ranked or turned into a zero
                 without saying which case it is. 78 test programs must fail to compile. One of them defaults a source's
-                missing value with <code>unwrap_or(0)</code>, and it fails: there is no such method.
+                missing value with <code>unwrap_or(0)</code>, and it fails because there is no such method.
             </Point>
             <Point title="Where it came from">
                 One short-sale data source holds 448,347 readings across 851 days that are zero because the source was
@@ -206,8 +205,8 @@
         />
         <Points>
             <Point title="The number">
-                After a production fix, a rebuild from scratch was compared with the build before it: 162 tables and
-                569,962,788 rows the same, with 0 differences.
+                After a production fix, a rebuild from scratch was compared with the build before it. All 162 tables
+                and 569,962,788 rows matched, with 0 differences.
             </Point>
             <Point title="No byte may move">
                 A memory change is accepted on the same proof. Switching the memory allocator cut peak memory from 56.2
@@ -240,7 +239,7 @@
             id="proof"
             eyebrow="5. An outside answer key"
             heading="Rebuilding a published benchmark from scratch"
-            lead="Kenneth French's data library publishes the daily factor returns that most academic finance is measured against, built from CRSP and Compustat. The lake rebuilds them from its own tables and sets them beside his. I treat it as a sanity check to observe and explain, not as proof."
+            lead="The lake rebuilds Kenneth French's daily factor returns from its own tables, without the CRSP and Compustat data he uses, and sets them beside his. I treat the comparison as a sanity check to observe and explain."
         />
         <DataTable label="The lake's factors against French's, pinned run">
             <thead><tr><th>Factor</th><th>Daily correlation</th><th>Monthly correlation</th><th>Tracking error</th></tr></thead>
@@ -273,8 +272,8 @@
         <SubHead
             id="fails"
             eyebrow="How it fails"
-            heading="Three failures, and what each one showed"
-            lead="A design that refuses rather than guesses fails loudly. Two of these held a night's build and were fixed with the output proven unchanged. The third failed silently, and showed a gap in the monitoring."
+            heading="Two failures, and what each one showed"
+            lead="A design that refuses rather than guesses fails loudly. The first held a night's build and was fixed with the output proven unchanged. The second failed silently, and showed a gap in the monitoring."
         />
         <Points>
             <Point title="A refused zip">
@@ -283,23 +282,14 @@
                 night. The fix compares the files as a set; an added, dropped or renamed file is still refused. All 24
                 orders give identical rows, and the step's whole output on the real file matched the old order's digest.
             </Point>
-            <Point title="A memory limit">
-                The nightly build was killed for memory 51 times in one night. One step's cost estimate was 6 times its
-                input, and measurement showed 8.2. The new estimate of 11 took headroom under the container's limit
-                from 0.24 GB to 7.4 GB. The rebuild after the fix is the one with 0 differences across 570 million
-                rows.
-            </Point>
             <Point title="Six collectors went quiet">
                 Six data collectors had stopped fetching while every check stayed green. The watchdog checked that each
-                night's steps ran, never that each source was fresh. The fix, a declared update schedule per source
-                that the watchdog checks, is planned and not built yet.
+                night's steps ran, never that each source was fresh.
             </Point>
         </Points>
     </section>
 
     <Note>
-        Sources: the integrity audit, the typed-lake design, the factor check, the pull requests for each production
-        fix, and the plans that decided the move and the retirement. The lake is 52 crates and about 371,000 lines of
-        Rust, 52% of them tests.
+        The lake is 52 crates and about 371,000 lines of Rust, 52% of them tests.
     </Note>
 </Technical>

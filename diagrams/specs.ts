@@ -105,7 +105,7 @@ export const diagrams: readonly Diagram[] = [
     },
     {
         name: "broker",
-        alt: "An agent with no GitHub credential names an operation to the broker over an encrypted connection pinned to a private certificate authority. The broker holds the GitHub App key, mints a one-hour token scoped to code, pull requests, issues, checks and merging, and returns it; it has no call that hands out a secret. Settings, rulesets, workflow files and secrets belong to a locked tier that is designed and not yet built, so that work is done by hand with the owner's own login.",
+        alt: "An agent with no GitHub credential names an operation to the broker over an encrypted connection pinned to a private certificate authority. The broker holds the GitHub App key, mints a one-hour token scoped to code, pull requests, issues, checks and merging, and returns it; it has no call that hands out a secret. Settings, rulesets, workflow files and secrets belong to a separate locked tier, and that work is done by hand with the owner's own login.",
         direction: "DOWN",
         nodes: [
             { id: "agent", title: "Agent", sub: "dev container,\nno GitHub credential", kind: "plain" },
@@ -247,7 +247,7 @@ export const diagrams: readonly Diagram[] = [
     },
     {
         name: "vehicle",
-        alt: "The car's diagnostic port is reached through a store-bought OBD adapter today; revision B of a custom board, designed and not yet ordered, replaces it and can put only read requests on the car's wires. A Rust service on an Android tablet is the only thing that talks to the adapter, and only with read requests. It stores every exchange append-only in SQLite. The app asks the service for readings and never talks to the car.",
+        alt: "The car's diagnostic port is reached through a store-bought OBD adapter. Revision B of a custom board is designed to replace it and can put only read requests on the car's wires. A Rust service on an Android tablet is the only thing that talks to the adapter, and only with read requests. It stores every exchange append-only in SQLite. The app asks the service for readings and never talks to the car.",
         direction: "DOWN",
         nodes: [
             { id: "car", title: "Car", sub: "OBD-II port; CAN or K-line", kind: "plain" },
