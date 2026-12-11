@@ -147,7 +147,7 @@
             </Point>
             <Point title="A feature deleted">
                 Idle builder drones used to sleep and replay the ticks they missed when they woke. Review rounds broke
-                that replay in three rounds running. Measured, stepping every drone every tick cost under 2% of a tick
+                that replay in three rounds running. Measured, stepping every drone every tick cost under 1% of a tick
                 at four drones, so sleep was deleted.
             </Point>
         </Points>

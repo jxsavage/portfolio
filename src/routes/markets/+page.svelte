@@ -42,7 +42,7 @@
     <p>
         The fifth property is an outside answer key. The lake rebuilds Kenneth French's market, size, momentum and
         short-term reversal factors from its own tables, without the CRSP and Compustat data he builds them from. Its
-        market factor matches his at 0.997 daily correlation, with size, momentum and reversal between 0.980 and
+        market factor matches his at 0.997 daily correlation, with size, momentum and reversal between 0.979 and
         0.987. The pass margin was set before the first run. Matching an independent
         reference built from different sources is the strongest single check that the data underneath is right.
     </p>
