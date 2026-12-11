@@ -46,7 +46,7 @@
 <Screenshots shots={rustvaleScreenshots.slice(0, 1)} />
 
 <Technical
-    lead="Why lockstep was chosen and what holds it, how it fails safe, how module boundaries are kept deep, what a friend downloads to join, and one result a player feels."
+    lead="Why lockstep was chosen and what holds it, how it fails safe, how module boundaries are kept deep, and what a friend downloads to join."
 >
     <Diagram
         name="lockstep"
@@ -185,25 +185,6 @@
 
     <Screenshots shots={rustvaleScreenshots.slice(3)} />
 
-    <section aria-labelledby="feel" class="flex flex-col gap-5">
-        <SubHead
-            id="feel"
-            eyebrow="What a player feels"
-            heading="Stepping onto new ground no longer stalls"
-            lead="Stepping onto ground that had not been built yet froze the game for 0.85 to 1.3 seconds. It now takes about 50 ms."
-        />
-        <Points>
-            <Point title="The cause">
-                Each chunk of ground was meshed twice: once as drawn, and once more at full detail, only to place
-                grass and decor, and then thrown away. Now the ground is laid from the drawn mesh alone.
-            </Point>
-            <Point title="Proven unchanged">
-                The recorded mesh hashes did not move, and at most 0.06% of pixels in before-and-after frames differ
-                by more than 10%. The 50 ms is an estimate, nine times the measured per-chunk mean on a busy machine,
-                not a measured frame.
-            </Point>
-        </Points>
-    </section>
 
     <Note>
         On the integration branch today: 38 crates, about 460,000 lines of Rust and about 3,170 tests. Every number

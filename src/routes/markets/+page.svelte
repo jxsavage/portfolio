@@ -30,13 +30,14 @@
         The danger in a warehouse like that is not a crash. It is a number that looks right and is not. When one
         short-selling feed went down, the warehouse stored its missing days as zeros, so research saw short selling
         stop. 146,158 filings were dated before they were public, so backtests traded on news nobody had yet. An audit
-        confirmed 255 problems like these, and the worst were built into how the tables were designed, so no
-        query-by-query fix could reach them.
+        confirmed 255 problems like these. Each broke a rule the data should always obey, and SQL had no way to
+        state those rules, only to hope every query followed them.
     </p>
     <p>
-        I rebuilt it as a typed data lake in Rust. Five properties hold it. Missing data is a type, checked where
-        data enters. Every value knows when it became known. A rebuild gives the same bytes, and history only grows. Data that fits no known format is refused, and
-        the cost of refusing is named.
+        I rebuilt it as a typed data lake in Rust, where those rules live in the types and the compiler enforces
+        them. Five properties hold it. Missing data is a type, checked where data enters. Every value knows when it
+        became known. A rebuild gives the same bytes, and history only grows. Data that fits no known format is
+        refused, and the cost of refusing is named.
     </p>
     <p>
         The fifth property is an outside answer key. Kenneth French's data library publishes the factor returns that
