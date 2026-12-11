@@ -15,7 +15,7 @@
         { value: "0", label: "differences across 162 tables and 570 million rows when a build is rebuilt from scratch" },
         { value: "78", label: "programs that must fail to compile, one of them treating a missing value as zero" },
         { value: "255", label: "audit findings confirmed by a reproduction and two reviewers; 159 more refuted" },
-        { value: "0.997", label: "daily correlation with a published benchmark, against a margin set before the first run" },
+        { value: "0.997", label: "daily correlation with Kenneth French's market factor, rebuilt without CRSP; size, momentum and reversal all above 0.979" },
     ];
 </script>
 
@@ -33,18 +33,25 @@
         in SQL at all.
     </p>
     <p>
-        I rebuilt it as a typed data lake in Rust. Five properties hold it, and each has a direct parallel in
-        accounting and tax data. Missing data is a type, checked where data enters. Every value knows when it became
+        I rebuilt it as a typed data lake in Rust. Five properties hold it, and each answers a question any finance
+        team asks of its numbers. Missing data is a type, checked where data enters. Every value knows when it became
         known. A rebuild gives the same bytes, and history only grows. Data that fits no known format is refused, and
-        the cost of refusing is named. The whole lake is checked against an outside benchmark, with its margin set in
-        advance.
+        the cost of refusing is named.
+    </p>
+    <p>
+        The fifth property is an outside answer key. Kenneth French's data library publishes the factor returns that
+        academic finance measures itself against: the market, size, momentum and short-term reversal. He builds them
+        from CRSP and Compustat, the licensed reference datasets. The lake rebuilds the same factors from its own
+        tables, without either, and its market factor matches his at 0.997 daily correlation, with size, momentum and
+        reversal between 0.980 and 0.987. The pass margin was set before the first run. Matching an independent
+        reference built from different sources is the strongest single check that the data underneath is right.
     </p>
 </Summary>
 
 <KeyFacts {facts} />
 
 <Technical
-    lead="Why the warehouse was replaced, then the design in five properties, each with its accounting and tax parallel, the check that enforces it and what happened when it was tested. Then how it fails."
+    lead="Why the warehouse was replaced, then the design in five properties, each with its parallel in finance, the check that enforces it and what happened when it was tested. Then how it fails."
 >
     <Diagram
         name="lake"
@@ -147,9 +154,9 @@
     Unknown,
 }`}</code></pre>
         <Points>
-            <Point title="In accounting terms">
-                "The client reported $0 of interest" and "we never got the 1099" are different facts. A return built
-                from the second as if it were the first is wrong, and nothing on the form shows it.
+            <Point title="In finance terms">
+                "The account earned $0 of interest" and "we never got the statement" are different facts. A report
+                built from the second as if it were the first is wrong, and nothing on the page shows it.
             </Point>
             <Point title="What holds it">
                 A reading has no arithmetic and no default, so it cannot be summed, ranked or turned into a zero
@@ -180,9 +187,9 @@
             lead="Each value carries the time it became public. Instead of trusting each query to filter by date, the framework hands each computation a read-only view already cut to its as-of date, and calls it once per output row. A computation has no way to ask for the future."
         />
         <Points>
-            <Point title="In accounting terms">
-                An amended return, or a restatement, asks what we knew on the filing date. As-of data answers that for
-                any past date, from the same tables.
+            <Point title="In finance terms">
+                A restatement asks what was known on the original filing date. As-of data answers that for any past
+                date, from the same tables.
             </Point>
             <Point title="Research can't get it wrong">
                 A research idea is a function the framework calls once per row, with only the data known at that
@@ -208,7 +215,7 @@
             lead="A build's ID is a hash of its inputs and code. A rebuild from scratch is compared byte for byte with the build it replaces. A new build that rewrites past rows without an explanation is refused."
         />
         <Points>
-            <Point title="In accounting terms">
+            <Point title="In finance terms">
                 Re-run last quarter's numbers and get the same bytes. A closed period stays closed unless a correction
                 says why it changed.
             </Point>
@@ -231,9 +238,9 @@
             lead="Each source has a parser per version of its file format. A file that fits none of them is refused, never coerced."
         />
         <Points>
-            <Point title="In accounting terms">
-                A new IRS form revision, or a bank that changes its CSV export. Guessing silently corrupts every
-                client downstream.
+            <Point title="In finance terms">
+                A regulator revises a filing form, or a bank changes its CSV export. Guessing silently corrupts every
+                report downstream.
             </Point>
             <Point title="The number">
                 21% of document files, 63,531 of 302,305, were held back until their layout was understood, rather
@@ -264,7 +271,7 @@
             </tbody>
         </DataTable>
         <Points>
-            <Point title="In accounting terms">
+            <Point title="In finance terms">
                 Reconcile to the bank statement, not to your own old system. An outside answer key catches errors that
                 your own checks all agree with.
             </Point>
