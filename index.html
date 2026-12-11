@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+        />
+        <script id="theme">
+            try {
+                const saved = localStorage.getItem("theme");
+                if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+            } catch {}
+            addEventListener("DOMContentLoaded", () => {
+                const strip = document.getElementById("tab-strip");
+                const tab = strip?.querySelector('[aria-current="page"]');
+                if (strip && tab instanceof HTMLElement) {
+                    // The stylesheet can still be loading here, so the strip may not scroll yet; load tries again
+                    // unless the reader has scrolled it.
+                    const reveal = () => {
+                        strip.scrollLeft = Math.max(0, tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2);
+                    };
+                    reveal();
+                    addEventListener("load", () => strip.scrollLeft === 0 && reveal());
+                }
+                if (strip?.parentElement && !CSS.supports("animation-timeline: scroll()")) {
+                    const frame = strip.parentElement;
+                    const mark = () => {
+                        frame.dataset.start = String(strip.scrollLeft > 4);
+                        frame.dataset.end = String(strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 4);
+                    };
+                    mark();
+                    strip.addEventListener("scroll", mark, { passive: true });
+                    addEventListener("resize", mark);
+                }
+                const button = document.getElementById("theme-toggle");
+                if (button === null) return;
+                const label = () => {
+                    const dark = document.documentElement.dataset.theme === "dark";
+                    button.textContent = dark ? "Light theme" : "Dark theme";
+                    button.setAttribute("aria-pressed", String(dark));
+                };
+                label();
+                button.hidden = false;
+                button.addEventListener("click", () => {
+                    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+                    document.documentElement.dataset.theme = next;
+                    try {
+                        localStorage.setItem("theme", next);
+                    } catch {}
+                    label();
+                });
+            });
+        </script>
+        <!--12qhfyh--><!--[-1--><!--]--><!----><title>Systems built with many agents</title>
+		<link href="./_app/immutable/assets/_layout.BrklT8PN.css" rel="stylesheet">
+    </head>
+    <body class="bg-paper font-sans text-ink antialiased" data-sveltekit-preload-data="off">
+        <!--[--><!--[0--><!--[--><a href="#main" class="sr-only z-30 rounded-sm bg-panel px-3 py-2 focus:not-sr-only focus:absolute focus:top-2 focus:left-4">Skip to content</a> <div class="page-gutter flex min-h-screen flex-col"><div class="safe-top mx-auto flex w-full max-w-page justify-end pt-4 pb-1"><button id="theme-toggle" type="button" hidden="" class="min-h-11 rounded-sm border border-rule bg-panel px-3 font-mono text-xs text-muted transition-colors hover:bg-raised hover:text-ink sm:min-h-8">Light theme</button></div> <nav aria-label="Sections" class="site-nav"><div class="tab-frame mx-auto w-full max-w-page"><ul id="tab-strip" class="tab-strip"><!--[--><li><a href="./" aria-current="page" class="tab-link">Overview</a></li><li><a href="./agents/" class="tab-link">How it's built</a></li><li><a href="./security/" class="tab-link">Security and platform</a></li><li><a href="./markets/" class="tab-link">Markets</a></li><li><a href="./rustvale/" class="tab-link">Rustvale</a></li><li><a href="./vehicle/" class="tab-link">Car diagnostics</a></li><li><a href="./platform/" class="tab-link">Power Platform</a></li><li><a href="./crawler/" class="tab-link">Web crawler</a></li><!--]--></ul> <span class="tab-cue tab-cue-start" aria-hidden="true">‹</span> <span class="tab-cue tab-cue-end" aria-hidden="true">›</span></div></nav> <main id="main" class="mx-auto flex w-full max-w-page flex-1 flex-col gap-14 pt-10 pb-16"><!--[--><header class="flex flex-col gap-4"><span class="eyebrow">Engineering portfolio · Building with AI agents</span> <h1 class="text-hero font-bold tracking-tight">Systems built with a team of AI agents</h1> <p class="max-w-prose text-lg">Across all of these systems, I put correctness in the structure. A type, a check or a gate refuses the wrong
+        state, so nothing depends on someone remembering to be careful.</p> <p class="max-w-prose text-muted">I've been building with AI for years, from code completion in Copilot to the integrations I build at work,
+        and these systems are where that led. AI coding agents working in parallel wrote the code. I designed the
+        systems and set the rules and the gates the agents work inside.</p> <p class="max-w-prose text-muted">Each page starts with a short summary for anyone, then the technical detail for engineers.</p> <ul class="mt-1 flex flex-wrap gap-2" aria-label="Languages and tools"><!--[--><li class="rounded-sm bg-panel px-2.5 py-0.5 font-mono text-xs text-muted">Rust</li><li class="rounded-sm bg-panel px-2.5 py-0.5 font-mono text-xs text-muted">C# / .NET</li><li class="rounded-sm bg-panel px-2.5 py-0.5 font-mono text-xs text-muted">TypeScript · Deno · Svelte</li><li class="rounded-sm bg-panel px-2.5 py-0.5 font-mono text-xs text-muted">PostgreSQL</li><li class="rounded-sm bg-panel px-2.5 py-0.5 font-mono text-xs text-muted">Bevy</li><li class="rounded-sm bg-panel px-2.5 py-0.5 font-mono text-xs text-muted">Docker · Dev Containers</li><li class="rounded-sm bg-panel px-2.5 py-0.5 font-mono text-xs text-muted">Kotlin · Android</li><li class="rounded-sm bg-panel px-2.5 py-0.5 font-mono text-xs text-muted">Embedded Rust · ESP32</li><li class="rounded-sm bg-panel px-2.5 py-0.5 font-mono text-xs text-muted">KiCad</li><li class="rounded-sm bg-panel px-2.5 py-0.5 font-mono text-xs text-muted">Python</li><li class="rounded-sm bg-panel px-2.5 py-0.5 font-mono text-xs text-muted">Claude Code</li><!--]--></ul></header> <section aria-labelledby="pages" class="flex flex-col gap-4"><h2 id="pages" class="text-2xl font-bold">What each system guarantees</h2> <ul class="flex flex-col border-t border-rule"><!--[--><li class="border-b border-rule"><a href="./agents/" class="group -mx-3 flex flex-col gap-1.5 rounded-sm px-3 py-4 text-ink no-underline transition-colors hover:bg-raised"><span class="eyebrow">How it's built</span> <h3 class="text-xl font-bold group-hover:text-accent">Running AI agents like an engineering team</h3> <span class="max-w-prose text-muted">Every change goes through one merge gate that checks it is merging the commit that was tested. In 27 days the game merged over 1,060 pull requests, and fewer than 1 in 200 had to be reverted.</span></a></li><li class="border-b border-rule"><a href="./security/" class="group -mx-3 flex flex-col gap-1.5 rounded-sm px-3 py-4 text-ink no-underline transition-colors hover:bg-raised"><span class="eyebrow">Security and platform</span> <h3 class="text-xl font-bold group-hover:text-accent">Security: running autonomous agents safely</h3> <span class="max-w-prose text-muted">Agents get a short-lived credential for each operation from a broker, and no message an agent receives can give it more authority.</span></a></li><li class="border-b border-rule"><a href="./markets/" class="group -mx-3 flex flex-col gap-1.5 rounded-sm px-3 py-4 text-ink no-underline transition-colors hover:bg-raised"><span class="eyebrow">Data engineering</span> <h3 class="text-xl font-bold group-hover:text-accent">Markets: from a SQL warehouse to a typed data lake</h3> <span class="max-w-prose text-muted">Missing data is its own type, checked as it comes in. A rebuild from scratch matched the old build across 570 million rows with zero differences.</span></a></li><li class="border-b border-rule"><a href="./rustvale/" class="group -mx-3 flex flex-col gap-1.5 rounded-sm px-3 py-4 text-ink no-underline transition-colors hover:bg-raised"><span class="eyebrow">Game development in Rust</span> <h3 class="text-xl font-bold group-hover:text-accent">Rustvale: a multiplayer co-op voxel game</h3> <span class="max-w-prose text-muted">Only inputs cross the network, and every player's simulation has to match bit for bit. Bots played 3.78 million ticks without a single mismatch.</span></a></li><li class="border-b border-rule"><a href="./vehicle/" class="group -mx-3 flex flex-col gap-1.5 rounded-sm px-3 py-4 text-ink no-underline transition-colors hover:bg-raised"><span class="eyebrow">Mobile, embedded and hardware</span> <h3 class="text-xl font-bold group-hover:text-accent">A diagnostics app for your own car</h3> <span class="max-w-prose text-muted">Everything it sends the car is a read request, and that rule is held in the hardware, the compiler and code review.</span></a></li><li class="border-b border-rule"><a href="./platform/" class="group -mx-3 flex flex-col gap-1.5 rounded-sm px-3 py-4 text-ink no-underline transition-colors hover:bg-raised"><span class="eyebrow">Enterprise platform, experimental</span> <h3 class="text-xl font-bold group-hover:text-accent">An experimental platform on Microsoft Power Platform</h3> <span class="max-w-prose text-muted">Some admin calls report success without taking effect, so every tool tracks whether its success has been proven downstream.</span></a></li><li class="border-b border-rule"><a href="./crawler/" class="group -mx-3 flex flex-col gap-1.5 rounded-sm px-3 py-4 text-ink no-underline transition-colors hover:bg-raised"><span class="eyebrow">Applied AI</span> <h3 class="text-xl font-bold group-hover:text-accent">A web crawler with a fast model in the loop</h3> <span class="max-w-prose text-muted">A model judges what a page is showing and deterministic code extracts the facts, so a misjudged page can't put a wrong value into the data.</span></a></li><!--]--></ul></section> <figure class="flex flex-col gap-2"><div class="rounded-md border border-rule bg-panel p-3"><!--[--><img class="theme-light mx-auto h-auto w-full max-w-full" src="./diagrams/overview-light.png" alt="I brief a coordinating agent, which runs agents in parallel workstreams. Their work reaches each system only through a merge gate. A workstation and a build server, a jobs ledger and a credential broker support them." width="959" height="843" loading="lazy" decoding="async" style="max-width: min(100%, 959px);"/><img class="theme-dark mx-auto h-auto w-full max-w-full" src="./diagrams/overview-dark.png" alt="I brief a coordinating agent, which runs agents in parallel workstreams. Their work reaches each system only through a merge gate. A workstation and a build server, a jobs ledger and a credential broker support them." width="959" height="843" loading="lazy" decoding="async" style="max-width: min(100%, 959px);"/><!--]--></div> <!--[0--><figcaption class="text-sm text-muted">I set direction and make the calls. A coordinating agent turns them into briefs for agents working in parallel, and no change reaches a system without passing the same merge checks.</figcaption><!--]--></figure><!----><!--]--><!----></main> <footer class="safe-bottom mx-auto w-full max-w-page border-t border-rule pt-4 pb-8 text-sm text-muted"><p><!--[-1--><!--]--> Code is in private repositories.</p></footer></div><!--]--><!--]--> <!--[-1--><!--]--><!--]-->
+    </body>
+</html>

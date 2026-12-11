@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+        />
+        <script id="theme">
+            try {
+                const saved = localStorage.getItem("theme");
+                if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+            } catch {}
+            addEventListener("DOMContentLoaded", () => {
+                const strip = document.getElementById("tab-strip");
+                const tab = strip?.querySelector('[aria-current="page"]');
+                if (strip && tab instanceof HTMLElement) {
+                    // The stylesheet can still be loading here, so the strip may not scroll yet; load tries again
+                    // unless the reader has scrolled it.
+                    const reveal = () => {
+                        strip.scrollLeft = Math.max(0, tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2);
+                    };
+                    reveal();
+                    addEventListener("load", () => strip.scrollLeft === 0 && reveal());
+                }
+                if (strip?.parentElement && !CSS.supports("animation-timeline: scroll()")) {
+                    const frame = strip.parentElement;
+                    const mark = () => {
+                        frame.dataset.start = String(strip.scrollLeft > 4);
+                        frame.dataset.end = String(strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 4);
+                    };
+                    mark();
+                    strip.addEventListener("scroll", mark, { passive: true });
+                    addEventListener("resize", mark);
+                }
+                const button = document.getElementById("theme-toggle");
+                if (button === null) return;
+                const label = () => {
+                    const dark = document.documentElement.dataset.theme === "dark";
+                    button.textContent = dark ? "Light theme" : "Dark theme";
+                    button.setAttribute("aria-pressed", String(dark));
+                };
+                label();
+                button.hidden = false;
+                button.addEventListener("click", () => {
+                    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+                    document.documentElement.dataset.theme = next;
+                    try {
+                        localStorage.setItem("theme", next);
+                    } catch {}
+                    label();
+                });
+            });
+        </script>
+        <!--12qhfyh--><!--[-1--><!--]--><!----><title>A web crawler with a fast model in the loop · Systems built with many agents</title>
+		<link href="../_app/immutable/assets/_layout.BrklT8PN.css" rel="stylesheet">
+    </head>
+    <body class="bg-paper font-sans text-ink antialiased" data-sveltekit-preload-data="off">
+        <!--[--><!--[0--><!--[--><a href="#main" class="sr-only z-30 rounded-sm bg-panel px-3 py-2 focus:not-sr-only focus:absolute focus:top-2 focus:left-4">Skip to content</a> <div class="page-gutter flex min-h-screen flex-col"><div class="safe-top mx-auto flex w-full max-w-page justify-end pt-4 pb-1"><button id="theme-toggle" type="button" hidden="" class="min-h-11 rounded-sm border border-rule bg-panel px-3 font-mono text-xs text-muted transition-colors hover:bg-raised hover:text-ink sm:min-h-8">Light theme</button></div> <nav aria-label="Sections" class="site-nav"><div class="tab-frame mx-auto w-full max-w-page"><ul id="tab-strip" class="tab-strip"><!--[--><li><a href="../" class="tab-link">Overview</a></li><li><a href="../agents/" class="tab-link">How it's built</a></li><li><a href="../security/" class="tab-link">Security and platform</a></li><li><a href="../markets/" class="tab-link">Markets</a></li><li><a href="../rustvale/" class="tab-link">Rustvale</a></li><li><a href="../vehicle/" class="tab-link">Car diagnostics</a></li><li><a href="../platform/" class="tab-link">Power Platform</a></li><li><a href="../crawler/" aria-current="page" class="tab-link">Web crawler</a></li><!--]--></ul> <span class="tab-cue tab-cue-start" aria-hidden="true">‹</span> <span class="tab-cue tab-cue-end" aria-hidden="true">›</span></div></nav> <main id="main" class="mx-auto flex w-full max-w-page flex-1 flex-col gap-14 pt-10 pb-16"><!--[--><header class="flex flex-col gap-3"><span class="eyebrow">Applied AI</span> <h1 class="text-title font-bold tracking-tight">A web crawler with a fast model in the loop</h1> <p class="max-w-prose text-lg text-muted">Crawlers usually break on each site's quirks. This one lets a fast AI model judge what a page is showing and leaves the extraction to deterministic code.</p></header><!----> <section aria-labelledby="summary" class="flex flex-col gap-4 rounded-md border border-rule bg-panel p-5"><span class="eyebrow">Executive summary</span> <h2 id="summary" class="text-2xl font-bold">In short</h2> <div class="summary flex max-w-prose flex-col gap-3 text-base"><p>Crawlers usually break on each site's quirks. Every site loads differently, and each quirk gets its own
+        hand-written rule, like waiting this long here or skipping that banner there. The rules pile up, and the next
+        site needs more.</p> <p>So I split the job in two. A small, fast AI model makes the quick call on what a page is showing: the content, a
+        list of results, a preview, an error, a bot check, or something still loading. It can't write a word. It only
+        picks from a list I give it, with a probability for each choice. Ordinary code then does the careful part,
+        pulling facts out of a page the model has called ready. The model can misjudge a page, but it can't put a wrong
+        value into the data.</p> <p>It paces itself per site and stops when a site says no.</p><!----></div></section><!----> <ul class="grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Key numbers"><!--[--><li class="flex flex-col gap-1 rounded-md border border-rule bg-panel p-3"><span class="font-display text-xl font-bold text-ink">~$0.0013</span> <span class="text-sm text-muted">in model calls for a run through a ten-stage route in a web app</span></li><li class="flex flex-col gap-1 rounded-md border border-rule bg-panel p-3"><span class="font-display text-xl font-bold text-ink">8</span> <span class="text-sm text-muted">page states the model chooses from; it writes no text, so it can't invent a fact</span></li><!--]--></ul><!----> <section aria-labelledby="technical" class="flex flex-col gap-10"><div class="flex flex-col gap-2 border-t-2 border-ink pt-4"><span class="eyebrow">For engineers</span> <h2 id="technical" class="text-2xl font-bold">Technical details</h2> <p class="max-w-prose text-muted">How the model and the code split the work, where the model was wrong and how I fixed it, how remembered routes cut the model's cost, and the browser underneath.</p></div> <figure class="flex flex-col gap-2"><div class="rounded-md border border-rule bg-panel p-3"><!--[--><img class="theme-light mx-auto h-auto w-full max-w-full" src="../diagrams/crawler-light.png" alt="The browser opens a page; a fast model picks one of eight page states, such as content, loading, bot check or sign-in; code extracts facts only from a page called ready. A loading page is waited on, and a bot check or sign-in brings the tab to a person. A route memory replays known routes without the model, and when a remembered control is missing, the model decides instead." width="562" height="729" loading="lazy" decoding="async" style="max-width: min(100%, 562px);"/><img class="theme-dark mx-auto h-auto w-full max-w-full" src="../diagrams/crawler-dark.png" alt="The browser opens a page; a fast model picks one of eight page states, such as content, loading, bot check or sign-in; code extracts facts only from a page called ready. A loading page is waited on, and a bot check or sign-in brings the tab to a person. A route memory replays known routes without the model, and when a remembered control is missing, the model decides instead." width="562" height="729" loading="lazy" decoding="async" style="max-width: min(100%, 562px);"/><!--]--></div> <!--[0--><figcaption class="text-sm text-muted">The model picks a page state, code extracts only from a page called ready, and a remembered route skips the model until a control it expects is missing.</figcaption><!--]--></figure><!----> <section aria-labelledby="split" class="flex flex-col gap-5"><div class="flex flex-col gap-2 border-t-2 border-ink pt-4"><span class="eyebrow">The decision</span> <h2 id="split" class="text-2xl font-bold">A fast judgment from the model, careful extraction in code</h2> <p class="max-w-prose">Most crawler code is special cases: wait this long on this site, retry that selector, skip this banner. Each one is really a guess about a page's state, written down as a rule. This crawler hands that judgment to a fast model and keeps code for the part code is good at.</p></div><!----> <div class="points-grid"><div class="point"><h3 class="self-end text-lg font-medium">Eight page states</h3> <p class="max-w-prose text-base text-muted"><!---->The model reads the page's text and picks one state: the content itself, a listing or search results, an
+                abstract or preview, a document viewer, an error or missing item, a sign-in or paywall, a bot check, or
+                still loading. The crawler waits, moves on or escalates based on that choice.<!----></p></div><!----> <div class="point"><h3 class="self-end text-lg font-medium">No rules per site</h3> <p class="max-w-prose text-base text-muted"><!---->I never handle a page state by adding a wait, a retry or a site-specific rule. A new kind of page becomes
+                a new state, described in words for the model, and every site benefits from it.<!----></p></div><!----> <div class="point"><h3 class="self-end text-lg font-medium">The model never writes</h3> <p class="max-w-prose text-base text-muted"><!---->The decision model is a hosted third-party model that only picks from options. Text comes out of a page
+                through deterministic extractors for web pages and PDFs, and only from a page the model has called
+                ready.<!----></p></div><!----> <div class="point"><h3 class="self-end text-lg font-medium">Confidence it learns</h3> <p class="max-w-prose text-base text-muted"><!---->Each choice records its probabilities and its margin over the next option, along with its cost and what
+                happened next. Once five decisions on a question have led somewhere, the bar for acting becomes the
+                lowest margin that worked.<!----></p></div><!----><!----></div><!----></section> <section aria-labelledby="wrong" class="flex flex-col gap-5"><div class="flex flex-col gap-2 border-t-2 border-ink pt-4"><span class="eyebrow">Measured</span> <h2 id="wrong" class="text-2xl font-bold">Where the model was wrong, and the fix</h2> <p class="max-w-prose">The model only sees text, so a state that's purely visual is invisible to it until it's described in words. I fixed its misreads with wording alone, measured on the pages that moved, with no new code.</p></div><!----> <div class="rounded-md border border-rule bg-panel" role="region" aria-label="Where the model was wrong, and the fix"><table class="data-table"><thead><tr><th>Page</th><th>Model said before</th><th>Fix</th><th>Model said after</th></tr></thead> <tbody><tr><td>A shop's search, still loading behind placeholder tiles</td><td>Results list, 0.73 to 0.81</td><td>One sentence describing placeholders under loading</td><td>Loading, 0.96 to 0.98</td></tr><tr><td>A shop's sale page showing no product</td><td>Results list, 0.95 to 0.97</td><td>The same sentence</td><td>Loading, 0.63 to 0.64</td></tr><tr><td>A complete article, first 6,000 characters shown</td><td>Partial, 0.52 to 0.71</td><td>Judge completeness on the whole text</td><td>Complete, 0.98</td></tr></tbody><!----></table></div><!----> <div class="points-grid"><div class="point"><h3 class="self-end text-lg font-medium">When runs failed</h3> <p class="max-w-prose text-base text-muted"><!---->In early runs through a web app, every stall turned out to be a bug in the code around the model, like a
+                success check that tested the wrong address. The model kept reporting that it was stuck, and never
+                claimed success.<!----></p></div><!----></div><!----></section> <section aria-labelledby="memory" class="flex flex-col gap-5"><div class="flex flex-col gap-2 border-t-2 border-ink pt-4"><span class="eyebrow">Speed and cost</span> <h2 id="memory" class="text-2xl font-bold">Remembered routes, with the model as the fallback</h2> <p class="max-w-prose">A model call costs time and money, so a route that worked gets replayed without asking the model. When a remembered control is missing from the page, the model decides again and the run carries on.</p></div><!----> <div class="points-grid"><div class="point"><h3 class="self-end text-lg font-medium">Route memory</h3> <p class="max-w-prose text-base text-muted"><!---->PostgreSQL remembers each route through a site's page states, and the controls that led nowhere. A known
+                route replays without the model, and a known dead end isn't offered again.<!----></p></div><!----> <div class="point"><h3 class="self-end text-lg font-medium">Named controls</h3> <p class="max-w-prose text-base text-muted"><!---->Navigation presses named controls by their role and label, and links, buttons, dropdowns, multi-selects
+                and drag targets each have a typed handler. A route survives a site's layout change as long as its
+                controls keep their names.<!----></p></div><!----><!----></div><!----></section> <section aria-labelledby="browser" class="flex flex-col gap-5"><div class="flex flex-col gap-2 border-t-2 border-ink pt-4"><span class="eyebrow">The browser</span> <h2 id="browser" class="text-2xl font-bold">A browser extension that can only do a fixed set of things</h2> <p class="max-w-prose">Pages built by script need a real browser. I kept the browser side deliberately simple, so all the decisions stay in code that can be tested.</p></div><!----> <div class="points-grid"><div class="point"><h3 class="self-end text-lg font-medium">A Manifest V3 extension</h3> <p class="max-w-prose text-base text-muted"><!---->The extension holds a WebSocket to a bridge and performs only a fixed set of named operations: open, wait
+                for, navigate and close a tab, read the DOM with its links, and read a document's type and bytes. It runs
+                no code it didn't ship with, so the bridge can't ask it for anything else.<!----></p></div><!----> <div class="point"><h3 class="self-end text-lg font-medium">Every message is checked</h3> <p class="max-w-prose text-base text-muted"><!---->Every operation and reply is a typed shape, generated from one contract and parsed at the boundary. A
+                reply that doesn't parse is an error, never a guess.<!----></p></div><!----> <div class="point"><h3 class="self-end text-lg font-medium">A view of the decisions</h3> <p class="max-w-prose text-base text-muted"><!---->A panel beside the page draws what the model decided and why: each step's choice, the probabilities
+                behind it, and whether it came from the model or from memory.<!----></p></div><!----> <div class="point"><h3 class="self-end text-lg font-medium">Containers too</h3> <p class="max-w-prose text-base text-muted"><!---->Headed Chromium and Firefox also run in containers on a virtual display, driven through the same bridge,
+                for work that shouldn't use a desktop browser.<!----></p></div><!----><!----></div><!----></section> <p class="max-w-prose text-sm text-muted"><!---->The crawler and the browser bridge are about 9,600 lines of TypeScript on Deno.<!----></p><!----><!----></section><!----><!--]--><!----></main> <footer class="safe-bottom mx-auto w-full max-w-page border-t border-rule pt-4 pb-8 text-sm text-muted"><p><!--[-1--><!--]--> Code is in private repositories.</p></footer></div><!--]--><!--]--> <!--[-1--><!--]--><!--]-->
+    </body>
+</html>
